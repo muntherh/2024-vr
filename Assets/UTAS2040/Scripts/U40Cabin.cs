@@ -62,7 +62,8 @@ namespace CIS.UTAS2040
             MOFactory.Box(t, new Vector3(0f, 0.62f, -0.66f), new Vector3(1.5f, 0.5f, 0.1f), MOMat.Lit(MOMat.Hex("#2a3346"), 0.4f), "Backrest");
             MOFactory.Box(t, new Vector3(0f, 0.44f, -0.38f), new Vector3(1.46f, 0.02f, 0.46f), MOMat.Flat(MOMat.Hex("#3a4a66")), "Cushion");
 
-            float[] ribAngles = { 32f, 90f, 148f, 212f, 270f, 328f };
+            // the front ribs stand at ±54° so they never cover the caption board (±31°) or the year panel
+            float[] ribAngles = { 54f, 90f, 126f, 234f, 270f, 306f };
             foreach (float a in ribAngles)
             {
                 float r = a * Mathf.Deg2Rad;
@@ -120,7 +121,7 @@ namespace CIS.UTAS2040
             }
 
             // the year
-            var year = MOFactory.Empty("Year", t, new Vector3(0.82f, 1.3f, 0.98f)).transform;
+            var year = MOFactory.Empty("Year", t, new Vector3(0.72f, 1.3f, 0.98f)).transform;
             MOFactory.FaceViewer(year, Head, false);
             MOUI.Card(year, Vector3.zero, new Vector2(0.4f, 0.24f), 0.03f, MOMat.Hex("#081120"), MOMat.Hex("#1d3b5c"));
             MOUI.Label(year, new Vector3(0f, 0.08f, MOUI.Z * 3f), "السنة  ·  YEAR", 0.02f, MOUI.Dim, TextAnchor.MiddleCenter, MOFont.Arabic);
@@ -146,8 +147,9 @@ namespace CIS.UTAS2040
             MOUI.Card(_title, Vector3.zero, new Vector2(3.4f, 1.5f), 0.12f, MOMat.Hex("#071022"), MOMat.Hex("#22d3b0"));
             var club = MOMat.Tex("club");
             var utas = MOMat.Tex("utas_logo");
-            if (club != null) MOFactory.Quad(_title, new Vector3(-1.3f, 0.36f, MOUI.Z * 3f), Aspect(club, 0.5f), MOMat.Glow(Color.white, club, 3060), "Club logo");
-            if (utas != null) MOFactory.Quad(_title, new Vector3(1.22f, 0.36f, MOUI.Z * 3f), Aspect(utas, 0.5f), MOMat.Glow(Color.white, utas, 3060), "UTAS logo");
+            // the logos sit in the top corners, clear of the title (the university logo is wide: 0.3 m tall is ~0.93 m wide)
+            if (club != null) MOFactory.Quad(_title, new Vector3(-1.35f, 0.42f, MOUI.Z * 3f), Aspect(club, 0.42f), MOMat.Glow(Color.white, club, 3060), "Club logo");
+            if (utas != null) MOFactory.Quad(_title, new Vector3(1.17f, 0.42f, MOUI.Z * 3f), Aspect(utas, 0.3f), MOMat.Glow(Color.white, utas, 3060), "UTAS logo");
             MOUI.Label(_title, new Vector3(0f, 0.3f, MOUI.Z * 3f), U40Text.Ar("title"), 0.3f, MOUI.Ink, TextAnchor.MiddleCenter, MOFont.ArabicBold);
             MOUI.Label(_title, new Vector3(0f, -0.08f, MOUI.Z * 3f), U40Text.En("title"), 0.08f, Teal, TextAnchor.MiddleCenter, MOFont.Display);
             MOUI.Label(_title, new Vector3(0f, -0.3f, MOUI.Z * 3f), U40Text.Ar("subtitle"), 0.085f, MOUI.Ink, TextAnchor.MiddleCenter, MOFont.Arabic, 3.1f);

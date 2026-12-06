@@ -167,11 +167,11 @@ namespace CIS.UTAS2040
         void BuildFuture()
         {
             var glass = U40Build.Facade(21, MOMat.Hex("#9fb7c8"), MOMat.Hex("#3a6788"), 6, 4, 0.86f, 0.78f, 0.55f, new Vector2(12f, 12f));
-            var glassMat = U40Build.Emissive(Color.white, glass.Albedo, glass.Emission, new Color(1f, 0.9f, 0.75f), 0.9f, 0.55f, 0f, 1.6f);
+            var glassMat = U40Build.Emissive(Color.white, glass.Albedo, glass.Emission, new Color(1f, 0.9f, 0.75f), 0.9f, 0.15f, 0f, 1.6f);
             var warm = U40Build.Facade(22, MOMat.Hex("#ece6da"), MOMat.Hex("#4a6a82"), 4, 3, 0.7f, 0.62f, 0.65f, new Vector2(10f, 9f));
             var warmMat = U40Build.Emissive(Color.white, warm.Albedo, warm.Emission, new Color(1f, 0.85f, 0.6f), 0.5f, 0.1f, 0f, 1.5f);
             var dark = U40Build.Facade(23, MOMat.Hex("#1b2433"), MOMat.Hex("#0e3a4a"), 6, 4, 0.9f, 0.4f, 0.8f, new Vector2(12f, 8f));
-            var darkMat = U40Build.Emissive(Color.white, dark.Albedo, dark.Emission, new Color(0.3f, 0.95f, 1f), 0.85f, 0.6f, 0.15f, 1.8f);
+            var darkMat = U40Build.Emissive(Color.white, dark.Albedo, dark.Emission, new Color(0.3f, 0.95f, 1f), 0.85f, 0.2f, 0.15f, 1.8f);
             var led = U40Build.Emissive(MOMat.Hex("#0b2b2b"), null, null, U40Cabin.Teal, 0.4f, 0f, 1.2f, 2.6f);
             var steel = MOMat.Lit(MOMat.Hex("#c9d0db"), 0.7f, 0.6f);
             var panel = MOMat.Lit(MOMat.Hex("#16284a"), 0.92f, 0.7f);
@@ -185,7 +185,9 @@ namespace CIS.UTAS2040
             }
             else
             {
-                Part("ai_tower", new Vector3(-46f, 0f, 122f), 34f, "b.ai", p =>
+                // the new buildings stand where the cabin looks after the change (it crawls from z 150 to 265),
+                // the tallest one ahead on the left, within the 80 m reach of the pointer
+                Part("ai_tower", new Vector3(-44f, 0f, 228f), 34f, "b.ai", p =>
                 {
                     for (int i = 0; i < 18; i++)
                     {
@@ -196,7 +198,7 @@ namespace CIS.UTAS2040
                     MOFactory.Cyl(p, new Vector3(0f, 78f, 0f), 0.5f, 12f, steel, "Mast");
                     return new Bounds(new Vector3(0f, 36f, 0f), new Vector3(34f, 72f, 34f));
                 });
-                Part("cyber_centre", new Vector3(50f, 0f, 70f), 40f, "b.cyber", p =>
+                Part("cyber_centre", new Vector3(52f, 0f, 120f), 40f, "b.cyber", p =>
                 {
                     U40Build.Building(p, Vector3.zero, new Vector3(38f, 24f, 38f), darkMat, dark.Tile);
                     float h = 24f, s = 19f;
@@ -216,7 +218,7 @@ namespace CIS.UTAS2040
                     _spinners.Add(shield);
                     return new Bounds(new Vector3(0f, 18f, 0f), new Vector3(40f, 36f, 40f));
                 });
-                Part("robotics_dome", new Vector3(52f, 0f, 178f), 44f, "b.robot", p =>
+                Part("robotics_dome", new Vector3(55f, 0f, 205f), 44f, "b.robot", p =>
                 {
                     MOFactory.Node("Dome", p, Vector3.zero, Vector3.one * 44f, MOMesh.Sphere(48, 24), MOMat.Lit(MOMat.Hex("#a9cfe8"), 0.92f, 0.35f));
                     MOFactory.Node("Base ring", p, new Vector3(0f, 0.4f, 0f), Vector3.one, MOMesh.Annulus(21.6f, 23f, 96), led);
@@ -229,7 +231,7 @@ namespace CIS.UTAS2040
                     }
                     return new Bounds(new Vector3(0f, 11f, 0f), new Vector3(44f, 22f, 44f));
                 });
-                Part("data_centre", new Vector3(-50f, 0f, 214f), 60f, "b.data", p =>
+                Part("data_centre", new Vector3(-58f, 0f, 150f), 60f, "b.data", p =>
                 {
                     U40Build.Building(p, Vector3.zero, new Vector3(60f, 9f, 26f), darkMat, dark.Tile);
                     MOFactory.Box(p, new Vector3(0f, 4.5f, -13.2f), new Vector3(58f, 0.6f, 0.3f), led, "Vent light");
@@ -243,7 +245,7 @@ namespace CIS.UTAS2040
                         }
                     return new Bounds(new Vector3(0f, 7f, 0f), new Vector3(60f, 14f, 26f));
                 });
-                Part("startup_hub", new Vector3(-52f, 0f, 42f), 40f, "b.startup", p =>
+                Part("startup_hub", new Vector3(-52f, 0f, 70f), 40f, "b.startup", p =>
                 {
                     U40Build.Building(p, Vector3.zero, new Vector3(36f, 9f, 24f), warmMat, warm.Tile);
                     U40Build.Building(p, new Vector3(7f, 9f, -3f), new Vector3(32f, 9f, 22f), warmMat, warm.Tile);

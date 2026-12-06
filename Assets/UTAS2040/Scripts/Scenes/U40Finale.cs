@@ -14,7 +14,8 @@ namespace CIS.UTAS2040
     {
         struct Shell { public Vector3 Pos, Vel; public float Fuse; public Color Colour; }
 
-        static readonly Color FlagRed = MOMat.Hex("#db161b"), FlagWhite = Color.white, FlagGreen = MOMat.Hex("#008f3a");
+        // the flag's red and green, a little brighter so drone lights read at night
+        static readonly Color FlagRed = MOMat.Hex("#ff2a30"), FlagWhite = Color.white, FlagGreen = MOMat.Hex("#1fc45c");
 
         // 5 x 7 bitmaps, top row first
         static readonly Dictionary<char, string[]> Glyphs = new Dictionary<char, string[]>
@@ -55,7 +56,7 @@ namespace CIS.UTAS2040
             var end = route.Point(route.Length);
             float yaw = route.Yaw(route.Length);
             var dir = new Vector3(Mathf.Sin(yaw * Mathf.Deg2Rad), 0f, Mathf.Cos(yaw * Mathf.Deg2Rad));
-            var centre = end + dir * 360f + Vector3.up * 70f;
+            var centre = end + dir * 320f + Vector3.up * 60f; // about 10 degrees up: between the dashboard and the caption board
             _root = MOFactory.Empty("Drone show", transform, centre).transform;
             _root.localRotation = Quaternion.LookRotation(dir, Vector3.up); // +X is the viewer's right, -Z faces the station
 
@@ -82,12 +83,12 @@ namespace CIS.UTAS2040
 
             // the logo board: dark card, the two official logo files as they are
             _board = MOFactory.Empty("Logo board", _root, new Vector3(0f, 0f, -4f)).transform;
-            MOUI.Card(_board, Vector3.zero, new Vector2(118f, 54f), 6f, MOMat.Hex("#071022"), U40Cabin.Teal);
+            MOUI.Card(_board, Vector3.zero, new Vector2(140f, 64f), 7f, MOMat.Hex("#071022"), U40Cabin.Teal);
             var club = MOMat.Tex("club");
             var utas = MOMat.Tex("utas_logo");
-            if (club != null) MOFactory.Quad(_board, new Vector3(-30f, 2f, -0.5f), U40Cabin.Aspect(club, 34f), MOMat.Glow(Color.white, club, 3059), "Club logo");
-            if (utas != null) MOFactory.Quad(_board, new Vector3(30f, 2f, -0.5f), U40Cabin.Aspect(utas, 30f), MOMat.Glow(Color.white, utas, 3059), "UTAS logo");
-            MOUI.Label(_board, new Vector3(0f, -21f, -0.6f), U40Text.Ar("thanks"), 4.2f, MOUI.Ink, TextAnchor.MiddleCenter, MOFont.ArabicBold);
+            if (club != null) MOFactory.Quad(_board, new Vector3(-38f, 6f, -0.5f), U40Cabin.Aspect(club, 30f), MOMat.Glow(Color.white, club, 3059), "Club logo");
+            if (utas != null) MOFactory.Quad(_board, new Vector3(22f, 6f, -0.5f), U40Cabin.Aspect(utas, 20f), MOMat.Glow(Color.white, utas, 3059), "UTAS logo");
+            MOUI.Label(_board, new Vector3(0f, -24f, -0.6f), U40Text.Ar("thanks"), 4.2f, MOUI.Ink, TextAnchor.MiddleCenter, MOFont.ArabicBold);
 
             _boom = gameObject.AddComponent<AudioSource>();
             _boom.playOnAwake = false;
@@ -151,7 +152,7 @@ namespace CIS.UTAS2040
             yield return new WaitForSeconds(7.5f);
 
             _app.Cabin.Caption("dream");
-            Morph(Text("2040", n, 7.2f), (i, p) => FlagAt(p), 4.5f);
+            Morph(Text("2040", n, 9f), (i, p) => FlagAt(p), 4.5f);
             yield return new WaitForSeconds(3.5f);
             Fire(new Vector3(-150f, 30f, 40f), FlagRed); Fire(new Vector3(150f, 30f, 40f), FlagGreen);
             yield return new WaitForSeconds(6f);
@@ -162,7 +163,7 @@ namespace CIS.UTAS2040
             yield return new WaitForSeconds(5f);
 
             _app.Cabin.Caption("path");
-            Morph(Text("UTAS", n, 7.2f), (i, p) => U40Cabin.Teal, 4.5f);
+            Morph(Text("UTAS", n, 9f), (i, p) => U40Cabin.Teal, 4.5f);
             yield return new WaitForSeconds(4f);
             Fire(new Vector3(-120f, 60f, 50f), U40Cabin.Teal); Fire(new Vector3(120f, 60f, 50f), U40Cabin.Sky);
             yield return new WaitForSeconds(5f);
@@ -209,9 +210,9 @@ namespace CIS.UTAS2040
         /// <summary>The flag's colours by height (white, red, green bands) with the red band at the hoist side.</summary>
         static Color FlagAt(Vector3 p)
         {
-            if (p.x < -64f) return FlagRed;
-            if (p.y > 9f) return FlagWhite;
-            if (p.y < -9f) return FlagGreen;
+            if (p.x < -80f) return FlagRed;
+            if (p.y > 11f) return FlagWhite;
+            if (p.y < -11f) return FlagGreen;
             return FlagRed;
         }
 
@@ -268,6 +269,7 @@ namespace CIS.UTAS2040
                 var p = v < 0.6f ? Vector3.Lerp(new Vector3(0f, 30f, 0f), new Vector3(62f, 22f, 0f), v / 0.6f) : Vector3.Lerp(new Vector3(62f, 22f, 0f), new Vector3(64f, -14f, 0f), (v - 0.6f) / 0.4f);
                 list.Add(p + new Vector3(U40Build.Range(rnd, -1f, 1f), U40Build.Range(rnd, -1f, 1f), 0f));
             }
+            for (int i = 0; i < list.Count; i++) list[i] *= 1.25f;
             return list;
         }
 
@@ -280,7 +282,7 @@ namespace CIS.UTAS2040
                 bool o = i < outer;
                 int k = o ? i : i - outer, count = o ? outer : n - outer;
                 float a = k * Mathf.PI * 2f / count;
-                float r = o ? 84f : 92f;
+                float r = o ? 104f : 112f;
                 list.Add(new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r * 0.62f, o ? 0f : 6f));
             }
             return list;
@@ -315,7 +317,7 @@ namespace CIS.UTAS2040
             if (_app == null || !_root.gameObject.activeSelf) return;
             float time = Time.time, dt = Time.deltaTime;
             int n = _from.Length;
-            float size = _app.LowEnd ? 3f : 2.3f;
+            float size = _app.LowEnd ? 3.8f : 3.2f; // a drone light must read from 320 m away
             if (_morphStart >= 0f)
             {
                 for (int i = 0; i < n; i++)

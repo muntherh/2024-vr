@@ -11,7 +11,7 @@ namespace CIS.UTAS2040
     /// </summary>
     public class U40Portal : MonoBehaviour
     {
-        const float Radius = 95f;
+        const float Radius = 130f;
 
         U40App _app;
         Transform _root, _ring, _swirl, _view, _rocket, _flame;

@@ -47,9 +47,9 @@ namespace CIS.UTAS2040
             var dark = U40Build.Facade(43, MOMat.Hex("#253041"), MOMat.Hex("#163246"), 5, 6, 0.9f, 0.5f, 0.6f, new Vector2(12f, 12f));
             var mats = new[]
             {
-                U40Build.Emissive(Color.white, glass.Albedo, glass.Emission, new Color(1f, 0.88f, 0.7f), 0.88f, 0.5f, 0f, 1.5f),
+                U40Build.Emissive(Color.white, glass.Albedo, glass.Emission, new Color(1f, 0.88f, 0.7f), 0.88f, 0.15f, 0f, 1.5f),
                 U40Build.Emissive(Color.white, stone.Albedo, stone.Emission, new Color(1f, 0.82f, 0.55f), 0.35f, 0.05f, 0f, 1.4f),
-                U40Build.Emissive(Color.white, dark.Albedo, dark.Emission, new Color(0.55f, 0.85f, 1f), 0.8f, 0.5f, 0f, 1.7f),
+                U40Build.Emissive(Color.white, dark.Albedo, dark.Emission, new Color(0.55f, 0.85f, 1f), 0.8f, 0.2f, 0f, 1.7f),
             };
             var tiles = new[] { glass.Tile, stone.Tile, dark.Tile };
             var roof = MOMat.Lit(MOMat.Hex("#59616d"), 0.3f, 0.2f);
@@ -249,7 +249,7 @@ namespace CIS.UTAS2040
         {
             var hub = GovCentre + Vector3.up * 52f;
             var colour = new Color(0.35f, 0.95f, 1f);
-            foreach (var target in new[] { Hospital + Vector3.up * 34f, Homes + Vector3.up * 10f, Port + Vector3.up * 36f, U40Layout.CampusCentre + new Vector3(-46f, 76f, 0f), new Vector3(-260f, 40f, 380f), new Vector3(260f, 30f, 640f) })
+            foreach (var target in new[] { Hospital + Vector3.up * 34f, Homes + Vector3.up * 10f, Port + Vector3.up * 36f, new Vector3(-44f, 78f, 228f), new Vector3(-260f, 40f, 380f), new Vector3(260f, 30f, 640f) })
             {
                 var arc = new Arc { A = hub, B = target, C = (hub + target) * 0.5f + Vector3.up * (40f + Vector3.Distance(hub, target) * 0.25f), Speed = 0.22f, Phase = Random.value, Color = colour };
                 _arcs.Add(arc);
