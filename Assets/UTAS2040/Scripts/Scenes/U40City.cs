@@ -6,9 +6,11 @@ using UnityEngine;
 namespace CIS.UTAS2040
 {
     /// <summary>
-    /// The smart city the line crosses: blocks of towers with lit windows, four landmarks (a smart hospital, the digital
-    /// government centre, solar homes and the port), and the data that links them — arcs of light carrying pulses, and
-    /// one bright packet showing a government service done in a minute.
+    /// Sultan Haitham City in 2040, as the club imagined it in its web game OMAN 2040, rebuilt under the sky rail:
+    /// six districts on a street grid (courtyard homes with Omani merlons, a business centre, public services,
+    /// innovation and mobility), sandstone landmark pavilions with gold lattice canopies, the plaza with its fountain
+    /// of light, a wadi park and a green spine under the line. The digital government centre links them with arcs of
+    /// light, and one bright packet shows a service done in a minute. Everything here is a student vision.
     /// </summary>
     public class U40City : MonoBehaviour
     {
@@ -20,10 +22,12 @@ namespace CIS.UTAS2040
         }
 
         U40App _app;
+        U40OmaniKit _kit;
         readonly List<Arc> _arcs = new List<Arc>();
         readonly List<Transform> _labels = new List<Transform>();
         readonly List<Transform> _shuttles = new List<Transform>();
         readonly List<Vector3> _shuttleA = new List<Vector3>(), _shuttleB = new List<Vector3>();
+        readonly List<Transform> _rings = new List<Transform>();
         U40Points _pulses;
         Transform _packet;
         LineRenderer _packetTrail;
@@ -31,136 +35,413 @@ namespace CIS.UTAS2040
         U40Points _lamps;
         float _lampsOn = -1f;
         readonly List<Vector3> _trail = new List<Vector3>();
+        System.Random _rnd;
 
-        public static readonly Vector3 Hospital = new Vector3(-200f, 0f, 520f);
+        // landmarks (ground positions)
+        public static readonly Vector3 Hospital = new Vector3(-195f, 0f, 520f);
         public static readonly Vector3 GovCentre = new Vector3(150f, 0f, 470f);
-        public static readonly Vector3 Homes = new Vector3(-120f, 0f, 700f);
+        public static readonly Vector3 Homes = new Vector3(-30f, 0f, 700f);
         public static readonly Vector3 Port = new Vector3(300f, 0f, 820f);
+        public static readonly Vector3 Plaza = new Vector3(-80f, 0f, 520f);
+        public static readonly Vector3 Visitor = new Vector3(-80f, 0f, 600f);
+        public static readonly Vector3 Mall = new Vector3(-85f, 0f, 410f);
+        public static readonly Vector3 Care = new Vector3(-195f, 0f, 420f);
+        public static readonly Vector3 Mobility = new Vector3(140f, 0f, 380f);
+        public static readonly Vector3 Innovation = new Vector3(150f, 0f, 580f);
+        public static readonly Vector3 Green = new Vector3(135f, 0f, 690f);
+        /// <summary>The data hub: a gold halo floating over the government centre.</summary>
+        public static readonly Vector3 Hub = GovCentre + Vector3.up * 46f;
+
+        /// <summary>Sites kept free of ordinary blocks: centre x, centre z, half width, half depth.</summary>
+        static readonly Vector4[] Sites =
+        {
+            new Vector4(-80f, 520f, 44f, 44f),    // plaza
+            new Vector4(-80f, 592f, 36f, 38f),    // visitor centre
+            new Vector4(-190f, 527f, 30f, 50f),   // hospital
+            new Vector4(-192f, 420f, 36f, 36f),   // care centre
+            new Vector4(-85f, 400f, 38f, 32f),    // galleria
+            new Vector4(140f, 470f, 38f, 38f),    // government services
+            new Vector4(132f, 380f, 35f, 36f),    // mobility hub
+            new Vector4(140f, 580f, 35f, 37f),    // innovation centre
+            new Vector4(130f, 690f, 35f, 32f),    // sustainability pavilion
+            new Vector4(-30f, 700f, 50f, 42f),    // smart villas
+            new Vector4(U40Museum.Site.x, U40Museum.Site.z, U40Museum.HalfSize.x, U40Museum.HalfSize.y), // the museum
+            new Vector4(300f, 820f, 42f, 76f),    // port
+        };
+
+        /// <summary>The wadi park crossing the city's southern edge (west to east).</summary>
+        static readonly Vector2[] Wadi =
+        {
+            new Vector2(-400f, 318f), new Vector2(-320f, 300f), new Vector2(-250f, 326f), new Vector2(-180f, 306f),
+            new Vector2(-110f, 332f), new Vector2(-40f, 312f), new Vector2(30f, 336f), new Vector2(100f, 314f),
+            new Vector2(170f, 338f), new Vector2(240f, 316f), new Vector2(320f, 334f), new Vector2(400f, 314f),
+        };
 
         public float Progress { get; private set; }
+
+        /// <summary>The shared architecture kit (the museum builds with it too).</summary>
+        public U40OmaniKit Kit { get { return _kit; } }
 
         public IEnumerator Build(U40App app)
         {
             _app = app;
-            var glass = U40Build.Facade(41, MOMat.Hex("#8ea9bf"), MOMat.Hex("#2c5476"), 6, 5, 0.86f, 0.74f, 0.5f, new Vector2(14f, 14f));
-            var stone = U40Build.Facade(42, MOMat.Hex("#e6dccb"), MOMat.Hex("#3a4b5a"), 4, 4, 0.6f, 0.55f, 0.45f, new Vector2(12f, 12f));
-            var dark = U40Build.Facade(43, MOMat.Hex("#253041"), MOMat.Hex("#163246"), 5, 6, 0.9f, 0.5f, 0.6f, new Vector2(12f, 12f));
-            var mats = new[]
-            {
-                U40Build.Emissive(Color.white, glass.Albedo, glass.Emission, new Color(1f, 0.88f, 0.7f), 0.88f, 0.15f, 0f, 1.5f),
-                U40Build.Emissive(Color.white, stone.Albedo, stone.Emission, new Color(1f, 0.82f, 0.55f), 0.35f, 0.05f, 0f, 1.4f),
-                U40Build.Emissive(Color.white, dark.Albedo, dark.Emission, new Color(0.55f, 0.85f, 1f), 0.8f, 0.2f, 0f, 1.7f),
-            };
-            var tiles = new[] { glass.Tile, stone.Tile, dark.Tile };
-            var roof = MOMat.Lit(MOMat.Hex("#59616d"), 0.3f, 0.2f);
-            var rnd = new System.Random(1970);
+            _rnd = new System.Random(1970);
+            _kit = new U40OmaniKit(app.LowEnd);
 
-            var blocks = MOFactory.Empty("City blocks", transform, Vector3.zero);
+            BuildGround();
+            Progress = 0.1f;
+            yield return null;
+
+            // ordinary blocks, in four bands so each can be culled on its own
             int count = 0;
-            for (float bz = 310f; bz < 770f; bz += 62f)
+            for (int band = 0; band < 4; band++)
             {
-                for (float bx = -372f; bx < 372f; bx += 62f)
-                {
-                    // one, two or four buildings per block (50 x 50 m lots between 12 m streets)
-                    int split = rnd.Next(5);
-                    int parts = split == 0 ? 1 : split < 3 ? 2 : 4;
-                    for (int k = 0; k < parts; k++)
-                    {
-                        float ox = parts == 1 ? 0f : (k % 2 == 0 ? -12.5f : 12.5f);
-                        float oz = parts == 4 ? (k < 2 ? -12.5f : 12.5f) : 0f;
-                        float maxW = parts == 1 ? 44f : 21f, maxD = parts == 4 ? 21f : 44f;
-                        float w = maxW * U40Build.Range(rnd, 0.7f, 1f), d = maxD * U40Build.Range(rnd, 0.7f, 1f);
-                        float x = bx + ox, z = bz + oz;
-                        if (Reserved(x, z, w, d)) continue;
-                        float g = _app.Land.Ground(x, z);
-                        if (g < -0.5f) continue; // the sea
-                        float centre = 1f - Mathf.Clamp01(new Vector2(x - U40Layout.CityCentre.x, z - U40Layout.CityCentre.z).magnitude / 420f);
-                        float h = Mathf.Lerp(14f, 40f, (float)rnd.NextDouble()) + centre * centre * U40Build.Range(rnd, 20f, 110f);
-                        // never into the line: within 45 m of it, keep 14 m below the cabin
-                        float lineH;
-                        float dist = app.Route.Nearest(new Vector3(x, 0f, z), out lineH, 6f) - Mathf.Max(w, d) * 0.5f;
-                        if (dist < 45f) h = Mathf.Min(h, lineH - 14f - g);
-                        if (dist < 9f) continue;
-                        if (h < 8f) h = 8f;
-                        int m = h > 60f ? (rnd.Next(2) == 0 ? 0 : 2) : rnd.Next(3);
-                        float yaw = rnd.Next(4) == 0 ? U40Build.Range(rnd, -8f, 8f) : 0f;
-                        U40Build.Building(blocks.transform, new Vector3(x, g, z), new Vector3(w, h, d), mats[m], tiles[m], yaw);
-                        if (h > 50f && rnd.Next(2) == 0)
-                            U40Build.Building(blocks.transform, new Vector3(x, g + h, z), new Vector3(w * 0.6f, h * 0.18f, d * 0.6f), mats[m], tiles[m], yaw, "Crown");
-                        else MOFactory.Box(blocks.transform, new Vector3(x, g + h + 0.6f, z), new Vector3(w * 0.4f, 1.2f, d * 0.3f), roof, "Plant room");
-                        count++;
-                    }
-                }
-                Progress = 0.6f * (bz - 310f) / 460f;
+                var b = _kit.NewBatch();
+                for (float bz = 310f + band * 124f; bz < Mathf.Min(770f, 310f + (band + 1) * 124f); bz += 62f)
+                    for (float bx = -372f; bx < 372f; bx += 62f) count += Lot(b, bx, bz);
+                b.Emit(MOFactory.Empty("Blocks " + band, transform, Vector3.zero).transform, "Blocks");
+                Progress = 0.1f + 0.4f * (band + 1) / 4f;
                 yield return null;
             }
-            MOFactory.Merge(blocks);
-            Debug.Log("[UTAS2040] City: " + count + " buildings.");
+            Debug.Log("[UTAS2040] Sultan Haitham City: " + count + " buildings.");
 
-            BuildLandmarks(mats, tiles);
-            Progress = 0.8f;
+            BuildLandmarks();
+            Progress = 0.75f;
             yield return null;
+            BuildParks();
+            Progress = 0.85f;
+            yield return null;
+            BuildPort();
             BuildStreets();
             BuildData();
             Progress = 1f;
         }
 
-        /// <summary>Lots kept for the landmarks and the main avenue under the line.</summary>
-        static bool Reserved(float x, float z, float w, float d)
+        // ---------------------------------------------------------------------------------------- planning rules
+
+        static bool InSite(float x, float z, float hw, float hd)
         {
-            foreach (var p in new[] { Hospital, GovCentre, Homes, Port })
-                if (Mathf.Abs(x - p.x) < 40f + w * 0.5f && Mathf.Abs(z - p.z) < 40f + d * 0.5f) return true;
+            foreach (var s in Sites)
+                if (Mathf.Abs(x - s.x) < s.z + hw && Mathf.Abs(z - s.y) < s.w + hd) return true;
             return false;
         }
 
-        void BuildLandmarks(Material[] mats, Vector2[] tiles)
+        static float WadiDistance(float x, float z)
         {
-            var white = MOMat.Lit(MOMat.Hex("#f3f4f6"), 0.5f, 0.1f);
-            var teal = U40Build.Emissive(MOMat.Hex("#0b2b2b"), null, null, U40Cabin.Teal, 0.4f, 0f, 1.2f, 2.6f);
-            var gold = U40Build.Emissive(MOMat.Hex("#2b230b"), null, null, U40Cabin.Gold, 0.4f, 0f, 1f, 2.4f);
-
-            // smart hospital: two white wings, a glass link, a drone pad on the roof
-            var hos = Landmark("Hospital", Hospital);
-            U40Build.Building(hos, new Vector3(-18f, 0f, 0f), new Vector3(22f, 30f, 50f), mats[1], tiles[1]);
-            U40Build.Building(hos, new Vector3(18f, 0f, 0f), new Vector3(22f, 30f, 50f), mats[1], tiles[1]);
-            U40Build.Building(hos, new Vector3(0f, 10f, 0f), new Vector3(14f, 10f, 18f), mats[0], tiles[0]);
-            MOFactory.Node("Drone pad", hos, new Vector3(18f, 30.2f, 0f), new Vector3(16f, 0.2f, 16f), MOMesh.Cylinder(32), white);
-            MOFactory.Node("Pad ring", hos, new Vector3(18f, 30.35f, 0f), Vector3.one, MOMesh.Annulus(6.4f, 7.2f, 48), teal);
-            MOFactory.Box(hos, new Vector3(-18f, 24f, -25.3f), new Vector3(3f, 10f, 0.4f), teal, "Cross");
-            MOFactory.Box(hos, new Vector3(-18f, 24f, -25.3f), new Vector3(10f, 3f, 0.4f), teal, "Cross");
-            Tag(hos, "c.hospital", 46f);
-
-            // digital government centre: a glass tower inside a ring
-            var gov = Landmark("Digital government", GovCentre);
+            float best = 1e9f;
+            for (int i = 0; i < Wadi.Length - 1; i++)
             {
-                U40Build.Building(gov, Vector3.zero, new Vector3(24f, 50f, 24f), mats[0], tiles[0], 45f);
-                MOFactory.Node("Ring", gov, new Vector3(0f, 34f, 0f), new Vector3(1f, 1f, 1f), MOMesh.Annulus(22f, 24f, 96), gold);
-                MOFactory.Node("Ring under", gov, new Vector3(0f, 33.9f, 0f), new Vector3(1f, -1f, 1f), MOMesh.Annulus(22f, 24f, 96), gold);
-                for (int i = 0; i < 4; i++)
+                var a = Wadi[i]; var d = Wadi[i + 1] - a;
+                float t = Mathf.Clamp01(((x - a.x) * d.x + (z - a.y) * d.y) / d.sqrMagnitude);
+                float dx = x - a.x - d.x * t, dz = z - a.y - d.y * t;
+                best = Mathf.Min(best, Mathf.Sqrt(dx * dx + dz * dz));
+            }
+            return best;
+        }
+
+        /// <summary>Can a building of this footprint stand here? Returns its height limit (≤ 0: no).</summary>
+        float Allowed(float x, float z, float w, float d, out float ground)
+        {
+            ground = _app.Land.Ground(x, z);
+            if (ground < -0.5f) return 0f;                                  // the sea
+            float half = Mathf.Max(w, d) * 0.5f;
+            if (InSite(x, z, w * 0.5f, d * 0.5f)) return 0f;
+            if (WadiDistance(x, z) - half < 18f) return 0f;
+            float lineH;
+            float dist = _app.Route.Nearest(new Vector3(x, 0f, z), out lineH, 6f) - half;
+            if (dist < 24f) return 0f;                                      // the green spine under the line
+            if (dist < 45f) return lineH - 14f - ground;                    // never into the line
+            return 999f;
+        }
+
+        /// <summary>One 50 × 50 m lot. Returns how many buildings it got.</summary>
+        int Lot(U40Batch b, float bx, float bz)
+        {
+            var k = _kit;
+            float g;
+            int n = 0;
+            bool west = bx < -150f, east = bx > 150f, business = !west && !east && bz < 480f;
+            float centre = 1f - Mathf.Clamp01(new Vector2(bx - U40Layout.CityCentre.x, bz - U40Layout.CityCentre.z).magnitude / 420f);
+
+            if (!business && !east)
+            {
+                // courtyard homes (web game: courtyardLot), sand walls and arched windows, merlons on the outer parapets
+                float max = Allowed(bx, bz, 46f, 46f, out g);
+                if (max >= 12f)
                 {
-                    var a = Quaternion.Euler(0f, i * 90f + 45f, 0f) * Vector3.forward * 23f;
-                    MOFactory.Rod(gov, new Vector3(a.x, 0f, a.z), new Vector3(a.x, 34f, a.z), 0.8f, white, "Column");
+                    var skin = west ? (_rnd.Next(2) == 0 ? k.Res : k.Res2) : (_rnd.Next(2) == 0 ? k.Gov : k.Res2);
+                    float h = Mathf.Min(max, 3.5f * _rnd.Next(4, 7));
+                    const float w = 46f, t = 13f;
+                    b.Frame(new Vector3(0f, g, 0f));
+                    b[k.Paving].Box(bx, 0f, bz, 50f, 0.1f, 50f);
+                    k.Block(b, skin, bx, bz - w * 0.5f + t * 0.5f, w, t, h, 0f, _rnd, true, 1 | 4 | 8);
+                    k.Block(b, skin, bx, bz + w * 0.5f - t * 0.5f, w, t, Mathf.Max(7f, h - (_rnd.Next(2) == 0 ? 3.5f : 0f)), 0f, _rnd, true, 2 | 4 | 8);
+                    k.Block(b, skin, bx - w * 0.5f + t * 0.5f, bz, t, w - 2f * t, Mathf.Max(7f, h - 3.5f), 0f, _rnd, true, 4);
+                    float ed = (w - 2f * t - 7f) * 0.5f;
+                    for (int s = -1; s <= 1; s += 2)
+                        k.Block(b, skin, bx + w * 0.5f - t * 0.5f, bz + s * (3.5f + ed * 0.5f), t, ed, Mathf.Max(7f, h - 3.5f), 0f, _rnd, true, 8);
+                    b[k.Grass].Box(bx, 0f, bz, w - 2f * t, 0.2f, w - 2f * t);
+                    k.Ghaf(b, bx - 3f, 0f, bz, 1.1f);
+                    return 5;
                 }
             }
-            Tag(gov, "c.gov", 64f);
 
-            // homes: rows of villas with solar roofs and small gardens
-            var homes = Landmark("Solar homes", Homes);
-            var house = MOMat.Lit(MOMat.Hex("#efe7d8"), 0.25f);
-            var pv = MOMat.Lit(MOMat.Hex("#1b2f57"), 0.93f, 0.75f);
-            var garden = MOMat.Lit(MOMat.Hex("#5f9a48"), 0.1f);
+            if (business)
+            {
+                // business centre (web game: fillOffices): a shopping podium and a glass tower with a lit crown
+                float max = Allowed(bx, bz, 40f, 40f, out g);
+                if (max >= 8f)
+                {
+                    b.Frame(new Vector3(0f, g, 0f));
+                    b[k.Paving].Box(bx, 0f, bz, 50f, 0.1f, 50f);
+                    float h = Mathf.Lerp(18f, 40f, (float)_rnd.NextDouble()) + centre * centre * U40Build.Range(_rnd, 20f, 90f);
+                    h = Mathf.Min(h, max);
+                    float podium = Mathf.Min(7f, h);
+                    k.Block(b, k.Com, bx, bz, 40f, 40f, podium, 0f, _rnd, false);
+                    n++;
+                    if (h > 16f)
+                    {
+                        float tw = U40Build.Range(_rnd, 16f, 22f);
+                        float tx = bx + U40Build.Range(_rnd, -6f, 6f), tz = bz + U40Build.Range(_rnd, -6f, 6f);
+                        b[k.Innov].Box(tx, podium + 0.55f, tz, tw, h - podium, tw);
+                        b[k.Accent(U40Cabin.Teal)].Box(tx, h + 0.55f, tz, tw + 0.6f, 0.8f, tw + 0.6f);
+                        b[k.White].Box(tx, h + 1.35f, tz, tw * 0.45f, 3.5f, tw * 0.45f);
+                        b[k.Trunk].Cyl(new Vector3(tx, h + 4.85f, tz), 0.15f, 0.1f, 8f, 6, false);
+                        n++;
+                    }
+                }
+                return n;
+            }
+
+            // public services and innovation (east), or what is left of a lot near a landmark: two or four buildings
+            int parts = _rnd.Next(3) == 0 ? 4 : 2;
+            var skins = east ? new[] { k.Health, k.Innov, k.Com } : new[] { k.Res2, k.Com, k.Gov };
+            bool paved = false;
+            for (int i = 0; i < parts; i++)
+            {
+                float ox = i % 2 == 0 ? -12.5f : 12.5f, oz = parts == 4 ? (i < 2 ? -12.5f : 12.5f) : 0f;
+                float w = 21f * U40Build.Range(_rnd, 0.8f, 1f), d = (parts == 4 ? 21f : 44f) * U40Build.Range(_rnd, 0.8f, 1f);
+                float x = bx + ox, z = bz + oz;
+                float max = Allowed(x, z, w, d, out g);
+                if (max < 8f) continue;
+                float h = Mathf.Min(max, U40Build.Range(_rnd, 10f, 26f) + centre * 12f);
+                b.Frame(new Vector3(0f, g, 0f));
+                if (!paved) { b[k.Paving].Box(bx, 0f, bz, 50f, 0.1f, 50f); paved = true; }
+                k.Block(b, skins[_rnd.Next(skins.Length)], x, z, w, d, h, 0f, _rnd, !east);
+                n++;
+            }
+            return n;
+        }
+
+        // ---------------------------------------------------------------------------------------- ground
+
+        void BuildGround()
+        {
+            var k = _kit;
+            var b = k.NewBatch();
+            bool hi = !_app.LowEnd;
+            // the street grid: 9 m of asphalt between 1.6 m pavements, a centre line, cut where a landmark site sits
+            for (int i = 0; i < 12; i++)
+            {
+                float x = -341f + i * 62f;
+                for (int j = 0; j < 8; j++)
+                {
+                    float z = 310f + j * 62f;
+                    if (_app.Land.Ground(x, z) < -0.3f || InSite(x, z, 4f, 20f)) continue;
+                    b[k.Asphalt].Box(x, 0.02f, z, 9f, 0.06f, 62f);
+                    for (int s = -1; s <= 1; s += 2) b[k.Sidewalk].Box(x + s * 5.3f, 0.02f, z, 1.6f, 0.12f, 62f);
+                    if (hi) b[k.Paint].Box(x, 0.02f, z, 0.25f, 0.08f, 54f);
+                }
+            }
+            for (int j = 0; j < 9; j++)
+            {
+                float z = 279f + j * 62f;
+                for (int i = 0; i < 13; i++)
+                {
+                    float x = -372f + i * 62f;
+                    if (_app.Land.Ground(x, z) < -0.3f || InSite(x, z, 20f, 4f)) continue;
+                    b[k.Asphalt].Box(x, 0.03f, z, 62f, 0.06f, 9f);
+                    for (int s = -1; s <= 1; s += 2) b[k.Sidewalk].Box(x, 0.03f, z + s * 5.3f, 62f, 0.12f, 1.6f);
+                    if (hi) b[k.Paint].Box(x, 0.03f, z, 54f, 0.08f, 0.25f);
+                }
+            }
+            b.Emit(MOFactory.Empty("Streets", transform, Vector3.zero).transform, "Streets");
+        }
+
+        void BuildParks()
+        {
+            var k = _kit;
+            var b = k.NewBatch();
+            bool low = _app.LowEnd;
+
+            // the green spine under the line: a lawn 40 m wide with a promenade and palms
+            var pts = _app.Route.Samples(8f);
+            Vector3 prevL = Vector3.zero, prevR = Vector3.zero, prevP0 = Vector3.zero, prevP1 = Vector3.zero;
+            bool has = false;
+            int palm = 0;
+            for (int i = 0; i < pts.Count; i++)
+            {
+                var p = pts[i];
+                if (p.z < 270f || p.z > 785f) { has = false; continue; }
+                var next = pts[Mathf.Min(pts.Count - 1, i + 1)] - pts[Mathf.Max(0, i - 1)];
+                next.y = 0f;
+                var side = new Vector3(next.z, 0f, -next.x).normalized; // to the right
+                float g = Mathf.Max(0f, _app.Land.Ground(p.x, p.z));
+                var c = new Vector3(p.x, g + 0.16f, p.z);
+                Vector3 L = c - side * 20f, R = c + side * 20f, P0 = c - side * 3f + Vector3.up * 0.04f, P1 = c + side * 3f + Vector3.up * 0.04f;
+                if (has)
+                {
+                    b[k.Grass].Quad(prevL, L, R, prevR);
+                    b[k.Paving].Quad(prevP0, P0, P1, prevP1);
+                }
+                if (palm++ % (low ? 4 : 2) == 0)
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        var q = c + side * (s * 14f);
+                        k.Palm(b, q.x, g, q.z, 1f);
+                    }
+                prevL = L; prevR = R; prevP0 = P0; prevP1 = P1; has = true;
+            }
+
+            // the wadi park: lawns along a dry gravel bed with ghaf trees, footbridges where streets cross
+            for (int i = 0; i < Wadi.Length - 1; i++)
+            {
+                var a = Wadi[i]; var e = Wadi[i + 1];
+                var dir = (e - a).normalized;
+                var side = new Vector2(dir.y, -dir.x);
+                Vector3 A = new Vector3(a.x, 0.14f, a.y), E = new Vector3(e.x, 0.14f, e.y), S = new Vector3(side.x, 0f, side.y);
+                // overlap the ends so the bends close
+                var ext = new Vector3(dir.x, 0f, dir.y) * 4f;
+                b[k.Grass].Quad(A - ext - S * 16f, E + ext - S * 16f, E + ext + S * 16f, A - ext + S * 16f);
+                var up = Vector3.up * 0.04f;
+                b[k.Gravel].Quad(A - ext - S * 4.5f + up, E + ext - S * 4.5f + up, E + ext + S * 4.5f + up, A - ext + S * 4.5f + up);
+                float len = (e - a).magnitude;
+                for (float d = 6f; d < len; d += low ? 22f : 13f)
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        var q = a + dir * d + side * (s * (10f + (float)_rnd.NextDouble() * 3f));
+                        k.Ghaf(b, q.x, 0f, q.y, U40Build.Range(_rnd, 0.9f, 1.25f));
+                    }
+                // footbridges over the bed where the north–south streets cross
+                for (int j = 0; j < 12; j++)
+                {
+                    float x = -341f + j * 62f;
+                    if ((x - a.x) * (x - e.x) > 0f) continue;
+                    float z = Mathf.Lerp(a.y, e.y, (x - a.x) / (e.x - a.x));
+                    b[k.Paving].Box(x, 0.2f, z, 11f, 0.6f, 16f);
+                    for (int s = -1; s <= 1; s += 2) b[k.Sand].Box(x + s * 5.3f, 0.8f, z, 0.4f, 0.9f, 16f);
+                }
+            }
+
+            // street trees: ghaf along the north–south streets, palms along the east–west avenues
+            float step = low ? 30f : 16f;
+            for (int i = 0; i < 12; i++)
+            {
+                float x = -341f + i * 62f;
+                for (float z = 290f; z < 770f; z += step)
+                    for (int s = -1; s <= 1; s += 2) StreetTree(b, x + s * 7.6f, z, false);
+            }
+            for (int j = 1; j < 9; j++)
+            {
+                float z = 279f + j * 62f;
+                for (float x = -395f; x < 395f; x += step)
+                    for (int s = -1; s <= 1; s += 2) StreetTree(b, x, z + s * 7.6f, true);
+            }
+            b.Emit(MOFactory.Empty("Parks", transform, Vector3.zero).transform, "Parks");
+        }
+
+        void StreetTree(U40Batch b, float x, float z, bool palm)
+        {
+            float g = _app.Land.Ground(x, z);
+            if (g < -0.2f || InSite(x, z, 2f, 2f) || WadiDistance(x, z) < 18f) return;
+            float lineH;
+            if (_app.Route.Nearest(new Vector3(x, 0f, z), out lineH, 8f) < 22f) return;
+            if (palm) _kit.Palm(b, x, g, z, 0.95f); else _kit.Ghaf(b, x, g, z, 0.95f);
+        }
+
+        // ----------------------------------------------------------------------------------------- landmarks
+
+        void BuildLandmarks()
+        {
+            var k = _kit;
+            var labels = MOFactory.Empty("Signs", transform, Vector3.zero).transform;
+
+            // west: the plaza and the visitor centre, the galleria, the hospital and the care centre
+            var west = k.NewBatch();
+            k.Plaza(west, Ground(Plaza), 2.4f);
+            BuildRings(Ground(Plaza), 2.4f);
+            k.Pavilion(west, labels, Ground(Visitor), 0f, 1.6f, 1.5f, new U40OmaniKit.PavOpts { Id = "c.visitor" });
+            k.Galleria(west, labels, Ground(Mall), 0f, 1.35f);
+            k.Hospital(west, labels, Ground(Hospital), -90f, 1.35f);
+            k.Pavilion(west, labels, Ground(Care), -90f, 1.5f, 1.45f, new U40OmaniKit.PavOpts { Id = "c.care", Cw = 16f, Ww = 14f, H = 10f, Hw = 6.5f, Accent = MOMat.Hex("#2f9f97") });
+            west.Emit(MOFactory.Empty("Landmarks west", transform, Vector3.zero).transform, "Landmarks");
+
+            // east: government services with the data hub, mobility, innovation, sustainability
+            var east = k.NewBatch();
+            k.Pavilion(east, labels, Ground(GovCentre), 90f, 1.5f, 1.5f, new U40OmaniKit.PavOpts { Id = "c.gov", Cw = 18f, Ww = 14f, H = 12.5f, Hw = 7.5f, Accent = MOMat.Hex("#2b4d8c"), Flags = true });
+            k.Pavilion(east, labels, Ground(Mobility), 90f, 1.45f, 1.45f, new U40OmaniKit.PavOpts { Id = "c.mobility", Cw = 16f, Ww = 14f, Accent = MOMat.Hex("#4fd9e3"), SolarRoof = true });
+            k.Pavilion(east, labels, Ground(Innovation), 90f, 1.45f, 1.45f, new U40OmaniKit.PavOpts { Id = "c.innov", Cw = 18f, Ww = 14f, D = 20f, Accent = MOMat.Hex("#4fd9e3") });
+            k.Pavilion(east, labels, Ground(Green), 90f, 1.45f, 1.45f, new U40OmaniKit.PavOpts { Id = "c.green", Cw = 14f, Ww = 13f, D = 17f, H = 10f, Hw = 6.5f, Accent = MOMat.Hex("#6aa84f"), GreenRoof = true, SolarCanopy = true });
+            // the hub: a gold halo over the government centre and a beam of light up to it
+            var halo = U40Build.Emissive(MOMat.Hex("#2b230b"), null, null, U40Cabin.Gold, 0.4f, 0f, 1f, 2.4f);
+            east.Frame(Vector3.zero);
+            east[halo].Torus(Hub, 15f, 0.9f, 64, 8);
+            east[halo].Torus(Hub - Vector3.up * 1.6f, 11f, 0.45f, 48, 6);
+            east.Emit(MOFactory.Empty("Landmarks east", transform, Vector3.zero).transform, "Landmarks");
+            var beam = MOFactory.Quad(transform, Hub - Vector3.up * 12f, new Vector2(2.4f, 22f), MOMat.Glow(new Color(1f, 0.82f, 0.4f, 0.55f), U40Build.Gradient("hub beam", new Color(1f, 1f, 1f, 0.9f), new Color(1f, 1f, 1f, 0f)), 3031), "~Hub beam");
+            beam.AddComponent<U40FaceCamera>();
+
+            // the smart villas (the citizen's home of the service story)
+            var villas = k.NewBatch();
             for (int r = 0; r < 4; r++)
                 for (int c = 0; c < 5; c++)
-                {
-                    var p = new Vector3(-36f + c * 18f, 0f, -27f + r * 18f);
-                    MOFactory.Box(homes, p + new Vector3(0f, 0.15f, 0f), new Vector3(16f, 0.3f, 16f), garden, "Garden");
-                    MOFactory.Box(homes, p + new Vector3(0f, 3.5f, 0f), new Vector3(10f, 7f, 9f), house, "House");
-                    MOFactory.Box(homes, p + new Vector3(0f, 7.2f, 0f), new Vector3(9f, 0.25f, 8f), pv, "Solar roof");
-                }
-            Tag(homes, "c.home", 22f);
+                    k.SmartVilla(villas, Homes.x - 36f + c * 18f, Homes.z - 27f + r * 18f, (r + c) % 2 == 0 ? 0f : 180f, _rnd);
+            villas.Emit(MOFactory.Empty("Smart villas", transform, Vector3.zero).transform, "Villas");
 
-            // the port, on the water: a quay, cranes and stacks of containers
-            var port = Landmark("Port", new Vector3(Port.x, 0f, Port.z));
+            // floating names over the main landmarks (they turn to the cabin)
+            Tag(new Vector3(-60f, 0f, 330f), "c.city", 34f, 9f);
+            Tag(Visitor, "c.visitor", 34f, 6f);
+            Tag(Mall, "c.mall", 36f, 6f);
+            Tag(Hospital, "c.hospital", 46f, 6f);
+            Tag(GovCentre, "c.gov", 58f, 6f);
+            Tag(Innovation, "c.innov", 32f, 5f);
+            Tag(Homes, "c.home", 22f, 5f);
+        }
+
+        Vector3 Ground(Vector3 p)
+        {
+            p.y = Mathf.Max(0f, _app.Land.Ground(p.x, p.z));
+            return p;
+        }
+
+        /// <summary>The fountain's three rings of light around the white column; they sway as they turn.</summary>
+        void BuildRings(Vector3 centre, float k)
+        {
+            var root = MOFactory.Empty("~Fountain rings", transform, centre).transform;
+            var heights = new[] { 4f, 7f, 10f };
+            var radii = new[] { 1.6f, 1.25f, 0.9f };
+            for (int i = 0; i < 3; i++)
+            {
+                var m = new U40Mesh();
+                m.Torus(Vector3.zero, radii[i] * k, 0.09f * k, 48, 8);
+                var go = MOFactory.Node("~Ring", root, Vector3.up * heights[i] * k, Vector3.one, m.ToMesh("ring"), _kit.Ring);
+                _rings.Add(go.transform);
+            }
+        }
+
+        void Tag(Vector3 at, string textId, float height, float size)
+        {
+            var go = MOFactory.Empty("Label", transform, Ground(at) + Vector3.up * (height + 10f));
+            MOUI.Label(go.transform, Vector3.zero, U40Text.Ar(textId), size, Color.white, TextAnchor.MiddleCenter, MOFont.ArabicBold);
+            MOUI.Label(go.transform, new Vector3(0f, -size * 0.8f, 0f), U40Text.En(textId), size * 0.42f, MOUI.Dim, TextAnchor.MiddleCenter, MOFont.Body);
+            _labels.Add(go.transform);
+        }
+
+        void BuildPort()
+        {
+            // the port on the water: a quay, cranes, stacks of containers and a ship
+            var port = MOFactory.Empty("Port", transform, Ground(Port)).transform;
+            var white = MOMat.Lit(MOMat.Hex("#f3f4f6"), 0.5f, 0.1f);
             var quay = MOMat.Lit(MOMat.Hex("#9b9a96"), 0.2f);
             MOFactory.Box(port, new Vector3(0f, 0.5f, 0f), new Vector3(70f, 2f, 140f), quay, "Quay");
             var crane = MOMat.Lit(MOMat.Hex("#e0702b"), 0.4f, 0.3f);
@@ -183,22 +464,8 @@ namespace CIS.UTAS2040
             var hull = MOMat.Lit(MOMat.Hex("#273a52"), 0.5f, 0.3f);
             MOFactory.Box(port, new Vector3(62f, 2f, 0f), new Vector3(22f, 8f, 150f), hull, "Ship");
             MOFactory.Box(port, new Vector3(62f, 10f, -60f), new Vector3(18f, 10f, 14f), white, "Bridge");
-            Tag(port, "c.port", 46f);
-        }
-
-        Transform Landmark(string name, Vector3 pos)
-        {
-            pos.y = Mathf.Max(0f, _app.Land.Ground(pos.x, pos.z));
-            return MOFactory.Empty(name, transform, pos).transform;
-        }
-
-        void Tag(Transform landmark, string textId, float height)
-        {
-            MOFactory.Merge(landmark.gameObject);
-            var go = MOFactory.Empty("Label", transform, landmark.localPosition + Vector3.up * (height + 10f));
-            MOUI.Label(go.transform, Vector3.zero, U40Text.Ar(textId), 7f, Color.white, TextAnchor.MiddleCenter, MOFont.ArabicBold);
-            MOUI.Label(go.transform, new Vector3(0f, -5.5f, 0f), U40Text.En(textId), 3f, MOUI.Dim, TextAnchor.MiddleCenter, MOFont.Body);
-            _labels.Add(go.transform);
+            MOFactory.Merge(port.gameObject);
+            Tag(Port, "c.port", 46f, 6f);
         }
 
         void BuildStreets()
@@ -209,13 +476,13 @@ namespace CIS.UTAS2040
                 foreach (float x in new[] { -217f, -93f, 93f, 217f })
                 {
                     float g = _app.Land.Ground(x, z);
-                    if (g >= -0.5f) spots.Add(new Vector3(x, g + 7f, z));
+                    if (g >= -0.5f && !InSite(x, z, 2f, 2f)) spots.Add(new Vector3(x + 5.3f, g + 7f, z));
                 }
             for (float x = -360f; x < 360f; x += 31f)
-                foreach (float z in new[] { 372f, 496f, 620f, 744f })
+                foreach (float z in new[] { 403f, 527f, 651f })
                 {
                     float g = _app.Land.Ground(x, z);
-                    if (g >= -0.5f) spots.Add(new Vector3(x, g + 7f, z));
+                    if (g >= -0.5f && !InSite(x, z, 2f, 2f)) spots.Add(new Vector3(x, g + 7f, z + 5.3f));
                 }
             _lamps = U40Points.Create("Street lights", transform, spots.Count, _app.Rig.Cam, MOMat.Tex("glow"), 3035);
             for (int i = 0; i < spots.Count; i++)
@@ -240,18 +507,22 @@ namespace CIS.UTAS2040
                 }
                 pod.localScale = Vector3.one * 1.8f; // readable from 50 m up
                 _shuttles.Add(pod);
-                _shuttleA.Add(new Vector3(x + (i % 4 < 2 ? -3f : 3f), 0f, 300f));
-                _shuttleB.Add(new Vector3(x + (i % 4 < 2 ? -3f : 3f), 0f, 760f));
+                _shuttleA.Add(new Vector3(x + (i % 4 < 2 ? -2.2f : 2.2f), 0f, 300f));
+                _shuttleB.Add(new Vector3(x + (i % 4 < 2 ? -2.2f : 2.2f), 0f, 760f));
             }
         }
 
         void BuildData()
         {
-            var hub = GovCentre + Vector3.up * 52f;
             var colour = new Color(0.35f, 0.95f, 1f);
-            foreach (var target in new[] { Hospital + Vector3.up * 34f, Homes + Vector3.up * 10f, Port + Vector3.up * 36f, new Vector3(-44f, 78f, 228f), new Vector3(-260f, 40f, 380f), new Vector3(260f, 30f, 640f) })
+            var targets = new[]
             {
-                var arc = new Arc { A = hub, B = target, C = (hub + target) * 0.5f + Vector3.up * (40f + Vector3.Distance(hub, target) * 0.25f), Speed = 0.22f, Phase = Random.value, Color = colour };
+                Hospital + Vector3.up * 36f, Homes + Vector3.up * 12f, Port + Vector3.up * 36f, new Vector3(-44f, 78f, 228f),
+                Visitor + Vector3.up * 24f, Innovation + Vector3.up * 22f, U40Museum.Apex, Care + Vector3.up * 18f,
+            };
+            foreach (var target in targets)
+            {
+                var arc = new Arc { A = Hub, B = target, C = (Hub + target) * 0.5f + Vector3.up * (40f + Vector3.Distance(Hub, target) * 0.25f), Speed = 0.22f, Phase = Random.value, Color = colour };
                 _arcs.Add(arc);
                 var line = MOFactory.Line(transform, new Color(0.35f, 0.95f, 1f, 0.35f), 0.7f, false, 3030);
                 line.positionCount = 24;
@@ -308,6 +579,9 @@ namespace CIS.UTAS2040
             var cam = _app.Rig.Cam.transform.position;
             foreach (var l in _labels) MOFactory.FaceViewer(l, cam);
 
+            for (int i = 0; i < _rings.Count; i++)
+                _rings[i].localRotation = Quaternion.Euler(Mathf.Sin(time * 0.6f + i) * 8.6f, time * 17f * (i % 2 == 0 ? 1f : -1f), 0f);
+
             float lamps = _app.Sky != null ? U40Build.Smooth(0.15f, 0.6f, _app.Sky.Current.Night) : 0f;
             if (Mathf.Abs(lamps - _lampsOn) > 0.01f) { _lamps.Opacity = lamps; _lampsOn = lamps; }
             _lamps.Dirty = lamps > 0f;
@@ -316,8 +590,7 @@ namespace CIS.UTAS2040
             {
                 float u = Mathf.PingPong(time * 0.02f + i * 0.13f, 1f);
                 bool back = Mathf.Repeat(time * 0.02f + i * 0.13f, 2f) > 1f;
-                var a = _shuttleA[i]; var b = _shuttleB[i];
-                var p = Vector3.Lerp(a, b, u);
+                var p = Vector3.Lerp(_shuttleA[i], _shuttleB[i], u);
                 p.y = Mathf.Max(0f, _app.Land.Ground(p.x, p.z)) + 0.3f;
                 _shuttles[i].localPosition = p;
                 _shuttles[i].localRotation = Quaternion.Euler(0f, back ? 180f : 0f, 0f);
@@ -341,7 +614,7 @@ namespace CIS.UTAS2040
             {
                 // 0–4 s out, 4–5 s processed (flash), 5–9 s back; then it rests at the home
                 float t = time - _packetStart;
-                var go = new Arc { A = Homes + Vector3.up * 12f, B = GovCentre + Vector3.up * 52f };
+                var go = new Arc { A = Homes + Vector3.up * 12f, B = Hub };
                 go.C = (go.A + go.B) * 0.5f + Vector3.up * 90f;
                 Vector3 p;
                 if (t < 4f) p = Bez(go, U40Build.Smooth(0f, 4f, t));

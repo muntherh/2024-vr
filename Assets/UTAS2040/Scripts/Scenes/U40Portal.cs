@@ -14,7 +14,7 @@ namespace CIS.UTAS2040
         const float Radius = 130f;
 
         U40App _app;
-        Transform _root, _ring, _swirl, _view, _rocket, _flame;
+        Transform _root, _ring, _swirl, _view, _rocket, _flame, _flare;
         Material _swirlMat, _ringGlow, _viewMat;
         U40Points _trail;
         float[] _age;
@@ -65,8 +65,35 @@ namespace CIS.UTAS2040
                 MOFactory.Quad(_view, new Vector3(x, baseY + 18f, -0.3f), new Vector2(2.2f, 36f), sil, "Crane leg");
                 MOFactory.Quad(_view, new Vector3(x + 9f, baseY + 34f, -0.3f), new Vector2(26f, 2.2f), sil, "Crane boom");
             }
-            // refinery towers in the middle
-            for (int i = 0; i < 4; i++) MOFactory.Quad(_view, new Vector3(-6f + i * 7f, baseY + 9f + i % 2 * 5f, -0.3f), new Vector2(4f, 18f + i % 2 * 10f), sil, "Tower");
+            // the refinery, after the web game's Duqm Refinery: spherical tanks, distillation columns with domes and
+            // platforms, a tank farm and a flare stack, with work lights coming on at dusk
+            var lightMat = MOMat.Glow(new Color(1f, 0.85f, 0.55f, 1f), MOMat.Tex("glow"), 3041);
+            for (int i = 0; i < 2; i++)
+            {
+                float x = -21f + i * 6.5f;
+                MOFactory.Node("Sphere", _view, new Vector3(x, baseY + 6f, -0.3f), new Vector3(6f, 6f, 1f), MOMesh.Disc(20), sil).transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                MOFactory.Quad(_view, new Vector3(x, baseY + 1.5f, -0.3f), new Vector2(4.5f, 3f), sil, "Legs");
+            }
+            var columns = new[] { new Vector3(-9f, 3.5f, 26f), new Vector3(-3.5f, 2.6f, 20f), new Vector3(2.5f, 4f, 31f), new Vector3(8.5f, 3f, 23f) };
+            foreach (var c in columns)
+            {
+                MOFactory.Quad(_view, new Vector3(c.x, baseY + c.z * 0.5f, -0.3f), new Vector2(c.y, c.z), sil, "Column");
+                MOFactory.Node("Dome", _view, new Vector3(c.x, baseY + c.z, -0.3f), new Vector3(c.y, c.y, 1f), MOMesh.Disc(16), sil).transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                for (float y = 6f; y < c.z - 2f; y += 6f)
+                {
+                    MOFactory.Quad(_view, new Vector3(c.x, baseY + y, -0.3f), new Vector2(c.y + 2.4f, 0.6f), sil, "Platform");
+                    MOFactory.Quad(_view, new Vector3(c.x + (c.y * 0.5f + 1.1f) * (y % 12f < 6f ? 1f : -1f), baseY + y + 0.6f, -0.4f), new Vector2(1.4f, 1.4f), lightMat, "Work light");
+                }
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                float x = 15f + i * 8.5f;
+                MOFactory.Quad(_view, new Vector3(x, baseY + 2.8f, -0.3f), new Vector2(7.5f, 5.6f), sil, "Tank");
+                MOFactory.Node("Tank roof", _view, new Vector3(x, baseY + 5.6f, -0.3f), new Vector3(7.5f, 1.6f, 1f), MOMesh.Disc(20), sil).transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                MOFactory.Quad(_view, new Vector3(x + 2.6f, baseY + 6.4f, -0.4f), new Vector2(1.2f, 1.2f), lightMat, "Work light");
+            }
+            MOFactory.Quad(_view, new Vector3(31f, baseY + 20f, -0.3f), new Vector2(1.3f, 40f), sil, "Flare stack");
+            _flare = MOFactory.Quad(_view, new Vector3(31f, baseY + 43f, -0.5f), new Vector2(4.5f, 9f), MOMat.Glow(new Color(1f, 0.62f, 0.25f, 1f), MOMat.Tex("flare"), 3043), "~Flare").transform;
             // the launch tower on the right
             MOFactory.Quad(_view, new Vector3(48f, baseY + 28f, -0.3f), new Vector2(5f, 56f), sil, "Launch tower");
             MOFactory.Quad(_view, new Vector3(56f, baseY + 22f, -0.3f), new Vector2(4f, 44f), sil, "Rocket on pad");
@@ -175,6 +202,8 @@ namespace CIS.UTAS2040
             var sc = _swirlMat.color; sc.a = 0.55f * _open * (0.8f + 0.2f * Mathf.Sin(time * 1.3f)); _swirlMat.color = sc;
             var vc = _viewMat.color; vc.a = 0.85f * _open; _viewMat.color = vc;
             var rc = _ringGlow.color; rc.a = 0.5f + 0.4f * _open; _ringGlow.color = rc;
+            float fl = 0.85f + Mathf.Sin(time * 11f) * 0.06f + Mathf.Sin(time * 23f + 1f) * 0.05f + Mathf.Sin(time * 3.7f) * 0.05f;
+            _flare.localScale = new Vector3(4.5f * fl, 9f * fl, 1f);
 
             if (_launchAt < 0f) return;
             float t = time - _launchAt;

@@ -36,8 +36,9 @@ namespace CIS.UTAS2040
             L("jump", "نفس الجامعة… بعد أربعة عشر عامًا", "The same university, fourteen years later");
             L("campus", "حرم ذكي يعمل بالشمس، ويتعلّم فيه الطلاب مع الذكاء الاصطناعي", "A smart campus powered by the sun, where students learn alongside AI");
             L("point", "أشر إلى أي مبنى واضغط لترى توأمه الرقمي", "Point at a building and press to see its digital twin");
-            L("city", "مسقط ٢٠٤٠: حكومة رقمية… والخدمة تصلك في دقيقة", "Muscat 2040: digital government, a service in a minute");
+            L("city", "مدينة السلطان هيثم ٢٠٤٠: حكومة رقمية… والخدمة تصلك في دقيقة", "Sultan Haitham City 2040: digital government, a service in a minute");
             L("service", "طلب ترخيص… تمّت الموافقة في ٥٨ ثانية", "A licence request, approved in 58 seconds");
+            L("museum", "متحف عُمان عبر الزمان: تاريخنا العريق يرافقنا إلى ٢٠٤٠", "Oman Across Ages Museum: our long history travels with us to 2040");
             L("energy", "طاقة نظيفة: الشمس والرياح والهيدروجين الأخضر", "Clean energy: sun, wind and green hydrogen");
             L("portal", "بوابة إلى الدقم: موانئ وصناعة… وانطلاق إلى الفضاء", "A gateway to Duqm: ports, industry and a launch to space");
             L("people", "ومهما تطوّرت التقنية… يبقى الإنسان في قلبها", "However far technology goes, people stay at its heart");
@@ -66,9 +67,17 @@ namespace CIS.UTAS2040
             L("b.startup.d", "مشاريع تخرّج تتحوّل إلى شركات تقنية عُمانية", "Graduation projects that become Omani tech companies");
 
             // city landmarks
-            L("c.hospital", "المستشفى الذكي", "Smart Hospital");
-            L("c.gov", "مركز الخدمات الرقمية", "Digital Services Centre");
+            L("c.city", "مدينة السلطان هيثم ٢٠٤٠", "Sultan Haitham City 2040 — a student vision");
+            L("c.hospital", "المستشفى المرجعي", "Referral Hospital");
+            L("c.gov", "مركز الخدمات الحكومية", "Government Service Centre");
             L("c.home", "بيت مواطن", "A citizen's home");
+            L("c.visitor", "مركز معلومات الزوار", "Visitor Information Centre");
+            L("c.mall", "المركز التجاري", "Commercial Centre");
+            L("c.care", "مركز الرعاية المتخصصة", "Specialised Care Centre");
+            L("c.mobility", "مركز التنقل الذكي", "Smart Mobility Hub");
+            L("c.innov", "مركز الابتكار", "Innovation Centre");
+            L("c.green", "جناح الاستدامة", "Sustainability Pavilion");
+            L("museum.name", "متحف عُمان عبر الزمان", "Oman Across Ages Museum");
             L("c.port", "ميناء ذكي", "Smart Port");
             L("e.solar", "مزرعة شمسية", "Solar Farm");
             L("e.wind", "رياح بحرية", "Offshore Wind");

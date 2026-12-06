@@ -35,6 +35,7 @@ namespace CIS.UTAS2040
         public U40Cabin Cabin { get; private set; }
         public U40Campus Campus { get; private set; }
         public U40City City { get; private set; }
+        public U40Museum Museum { get; private set; }
         public U40Portal Portal { get; private set; }
         public U40Finale Finale { get; private set; }
         public bool LowEnd { get; private set; }
@@ -115,7 +116,9 @@ namespace CIS.UTAS2040
             Campus = Scene<U40Campus>("Campus");
             yield return Step(Campus.Build(this), () => Campus.Progress, 0.35f, 0.6f);
             City = Scene<U40City>("City");
-            yield return Step(City.Build(this), () => City.Progress, 0.6f, 0.85f);
+            yield return Step(City.Build(this), () => City.Progress, 0.6f, 0.8f);
+            Museum = Scene<U40Museum>("Museum");
+            yield return Step(Museum.Build(this), () => Museum.Progress, 0.8f, 0.85f);
             Portal = Scene<U40Portal>("Portal");
             yield return Step(Portal.Build(this), () => Portal.Progress, 0.85f, 0.93f);
             Finale = Scene<U40Finale>("Finale");
@@ -202,6 +205,7 @@ namespace CIS.UTAS2040
             _cues.Add(new Cue(50f, () => Cabin.Caption("point")));
             _cues.Add(new Cue(68f, () => { Cabin.Caption("city"); Cabin.Pillar(2); City.StartStreams(); }));
             _cues.Add(new Cue(80f, () => { Cabin.Caption("service"); City.SendService(); }));
+            _cues.Add(new Cue(92f, () => Cabin.Caption("museum")));
             _cues.Add(new Cue(104f, () => { Cabin.Caption("energy"); Cabin.Pillar(3); }));
             _cues.Add(new Cue(124f, () => { Cabin.Caption("portal"); Cabin.Pillar(1); Portal.Open(); Audio.Unlock(); }));
             _cues.Add(new Cue(134f, () => Portal.Launch()));
