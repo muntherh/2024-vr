@@ -125,7 +125,7 @@ namespace CIS.UTAS2040
             MOFactory.FaceViewer(year, Head, false);
             MOUI.Card(year, Vector3.zero, new Vector2(0.4f, 0.24f), 0.03f, MOMat.Hex("#081120"), MOMat.Hex("#1d3b5c"));
             MOUI.Label(year, new Vector3(0f, 0.08f, MOUI.Z * 3f), "السنة  ·  YEAR", 0.02f, MOUI.Dim, TextAnchor.MiddleCenter, MOFont.Arabic);
-            _year = MOUI.Label(year, new Vector3(0f, -0.025f, MOUI.Z * 3f), "2026", 0.12f, Teal, TextAnchor.MiddleCenter, MOFont.Display);
+            _year = MOUI.Label(year, new Vector3(0f, -0.025f, MOUI.Z * 3f), StartYear.ToString(), 0.12f, Teal, TextAnchor.MiddleCenter, MOFont.Display);
 
             // status line (loading, the disclaimer)
             var status = MOFactory.Empty("Status", t, new Vector3(0f, 0.9f, 0.86f)).transform;
@@ -220,6 +220,9 @@ namespace CIS.UTAS2040
             var d = MOUI.Dim; d.a = a; _capEn.Color = d;
         }
 
+        /// <summary>The year on the dashboard when the ride starts: the forts of the past.</summary>
+        public const int StartYear = 1650;
+
         public void SetYear(int year) { _year.Set(year.ToString()); }
 
         public void RollYear(int from, int to, float seconds)
@@ -231,16 +234,21 @@ namespace CIS.UTAS2040
         IEnumerator Roll(int from, int to, float seconds)
         {
             int shown = from;
+            float lastTick = -1f;
             SetYear(from);
             for (float t = 0f; t < seconds; t += Time.deltaTime)
             {
                 float u = MOTween.Ease(MOEase.InOut, t / seconds);
                 int y = Mathf.RoundToInt(Mathf.Lerp(from, to, u));
-                if (y != shown) { shown = y; SetYear(y); _app.Audio.Tick(); }
+                if (y != shown)
+                {
+                    shown = y; SetYear(y);
+                    if (Time.time - lastTick > 0.07f) { lastTick = Time.time; _app.Audio.Tick(); } // centuries roll fast: no machine-gun clicks
+                }
                 yield return null;
             }
             SetYear(to);
-            _year.Color = Gold;
+            _year.Color = to >= 2040 ? Gold : Teal;
         }
 
         /// <summary>Lights one of the four Vision 2040 themes on the dashboard.</summary>
@@ -264,7 +272,7 @@ namespace CIS.UTAS2040
                 _pillarEn[i].Color = MOUI.Faint;
             }
             if (_yearRoll != null) StopCoroutine(_yearRoll);
-            SetYear(2026);
+            SetYear(StartYear);
             _year.Color = Teal;
             _again.gameObject.SetActive(false);
         }

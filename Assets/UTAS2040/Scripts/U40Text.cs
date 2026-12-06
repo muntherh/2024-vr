@@ -31,14 +31,17 @@ namespace CIS.UTAS2040
             L("loading", "نجهّز الرحلة…", "Preparing the ride…");
 
             L("welcome", "أهلًا بك في جامعة التقنية والعلوم التطبيقية — مسقط", "Welcome to UTAS Muscat");
+            L("past", "رحلتنا تبدأ من الماضي: قلاع عُمان وحصونها", "Our ride starts in the past: the forts of Oman");
+            L("falaj", "حارات من الطين، ونخيل يرويه الفلج… هكذا عاش أجدادنا", "Mud-brick quarters and palms watered by the falaj: how our grandparents lived");
+            L("recent", "ثم سنواتنا القريبة: صروح نعرفها ونزورها اليوم", "Then recent years: landmarks we know and visit today");
             L("today", "هذه جامعتنا اليوم، في ٢٠٢٦", "This is our university today, in 2026");
             L("us", "نحن طلاب تقنية المعلومات في النادي العلمي… وهكذا نتخيّلها في ٢٠٤٠", "We are the IT students of the Scientific Club, and this is how we imagine it in 2040");
             L("jump", "نفس الجامعة… بعد أربعة عشر عامًا", "The same university, fourteen years later");
             L("campus", "حرم ذكي يعمل بالشمس، ويتعلّم فيه الطلاب مع الذكاء الاصطناعي", "A smart campus powered by the sun, where students learn alongside AI");
             L("point", "أشر إلى أي مبنى واضغط لترى توأمه الرقمي", "Point at a building and press to see its digital twin");
-            L("city", "مدينة السلطان هيثم ٢٠٤٠: حكومة رقمية… والخدمة تصلك في دقيقة", "Sultan Haitham City 2040: digital government, a service in a minute");
+            L("city", "٢٠٤٠ كما ترسمها المخططات: مدينة السلطان هيثم… والخدمة تصلك في دقيقة", "2040 as the plans draw it: Sultan Haitham City, a service in a minute");
             L("service", "طلب ترخيص… تمّت الموافقة في ٥٨ ثانية", "A licence request, approved in 58 seconds");
-            L("museum", "متحف عُمان عبر الزمان: تاريخنا العريق يرافقنا إلى ٢٠٤٠", "Oman Across Ages Museum: our long history travels with us to 2040");
+            L("museum", "متحف عُمان عبر الزمان: يحكي قصة عُمان من أول الزمان", "Oman Across Ages Museum tells the story of Oman from the beginning");
             L("energy", "طاقة نظيفة: الشمس والرياح والهيدروجين الأخضر", "Clean energy: sun, wind and green hydrogen");
             L("portal", "بوابة إلى الدقم: موانئ وصناعة… وانطلاق إلى الفضاء", "A gateway to Duqm: ports, industry and a launch to space");
             L("people", "ومهما تطوّرت التقنية… يبقى الإنسان في قلبها", "However far technology goes, people stay at its heart");
@@ -78,6 +81,9 @@ namespace CIS.UTAS2040
             L("c.innov", "مركز الابتكار", "Innovation Centre");
             L("c.green", "جناح الاستدامة", "Sustainability Pavilion");
             L("museum.name", "متحف عُمان عبر الزمان", "Oman Across Ages Museum");
+            L("h.fort", "قلاع وحصون عُمان", "Forts of Oman (inspired by Nizwa and Jabreen)");
+            L("h.village", "الحارات القديمة والأفلاج", "Old quarters and the aflaj");
+            L("r.mosque", "مستوحى من جامع السلطان قابوس الأكبر", "Inspired by the Sultan Qaboos Grand Mosque");
             L("c.port", "ميناء ذكي", "Smart Port");
             L("e.solar", "مزرعة شمسية", "Solar Farm");
             L("e.wind", "رياح بحرية", "Offshore Wind");

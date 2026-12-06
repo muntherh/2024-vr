@@ -65,7 +65,6 @@ namespace CIS.UTAS2040
             new Vector4(140f, 580f, 35f, 37f),    // innovation centre
             new Vector4(130f, 690f, 35f, 32f),    // sustainability pavilion
             new Vector4(-30f, 700f, 50f, 42f),    // smart villas
-            new Vector4(U40Museum.Site.x, U40Museum.Site.z, U40Museum.HalfSize.x, U40Museum.HalfSize.y), // the museum
             new Vector4(300f, 820f, 42f, 76f),    // port
         };
 
@@ -518,7 +517,7 @@ namespace CIS.UTAS2040
             var targets = new[]
             {
                 Hospital + Vector3.up * 36f, Homes + Vector3.up * 12f, Port + Vector3.up * 36f, new Vector3(-44f, 78f, 228f),
-                Visitor + Vector3.up * 24f, Innovation + Vector3.up * 22f, U40Museum.Apex, Care + Vector3.up * 18f,
+                Visitor + Vector3.up * 24f, Innovation + Vector3.up * 22f, Care + Vector3.up * 18f,
             };
             foreach (var target in targets)
             {

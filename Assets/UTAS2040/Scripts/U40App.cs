@@ -36,6 +36,7 @@ namespace CIS.UTAS2040
         public U40Campus Campus { get; private set; }
         public U40City City { get; private set; }
         public U40Museum Museum { get; private set; }
+        public U40Heritage Heritage { get; private set; }
         public U40Portal Portal { get; private set; }
         public U40Finale Finale { get; private set; }
         public bool LowEnd { get; private set; }
@@ -76,7 +77,7 @@ namespace CIS.UTAS2040
             Post = new GameObject("Post Processing").AddComponent<MOPost>();
             Post.transform.SetParent(transform, false);
             Post.Init(Rig.Cam);
-            Post.SetGrade(new MOGrade(12f, 8f, Color.white, 0.55f, 0.18f));
+            Post.SetGrade(new MOGrade(14f, 10f, new Color(1f, 0.95f, 0.88f), 0.7f, 0.26f)); // warm, cinematic
 
             var sunGo = new GameObject("Sun");
             sunGo.transform.SetParent(transform, false);
@@ -118,7 +119,9 @@ namespace CIS.UTAS2040
             City = Scene<U40City>("City");
             yield return Step(City.Build(this), () => City.Progress, 0.6f, 0.8f);
             Museum = Scene<U40Museum>("Museum");
-            yield return Step(Museum.Build(this), () => Museum.Progress, 0.8f, 0.85f);
+            yield return Step(Museum.Build(this), () => Museum.Progress, 0.8f, 0.83f);
+            Heritage = Scene<U40Heritage>("Heritage");
+            yield return Step(Heritage.Build(this), () => Heritage.Progress, 0.83f, 0.85f);
             Portal = Scene<U40Portal>("Portal");
             yield return Step(Portal.Build(this), () => Portal.Progress, 0.85f, 0.93f);
             Finale = Scene<U40Finale>("Finale");
@@ -197,20 +200,27 @@ namespace CIS.UTAS2040
         {
             float end = U40Layout.Arrive;
             _cues.Clear();
-            _cues.Add(new Cue(0.5f, () => Cabin.Caption("today")));
-            _cues.Add(new Cue(7f, () => Cabin.Caption("us")));
-            _cues.Add(new Cue(20f, () => { Campus.BeginTransform(18f); Audio.PowerUp(); }));
-            _cues.Add(new Cue(22f, () => { Cabin.Caption("jump"); Cabin.RollYear(2026, 2040, 15f); }));
-            _cues.Add(new Cue(40f, () => { Cabin.Caption("campus"); Cabin.Pillar(0); }));
-            _cues.Add(new Cue(50f, () => Cabin.Caption("point")));
-            _cues.Add(new Cue(68f, () => { Cabin.Caption("city"); Cabin.Pillar(2); City.StartStreams(); }));
-            _cues.Add(new Cue(80f, () => { Cabin.Caption("service"); City.SendService(); }));
-            _cues.Add(new Cue(92f, () => Cabin.Caption("museum")));
-            _cues.Add(new Cue(104f, () => { Cabin.Caption("energy"); Cabin.Pillar(3); }));
-            _cues.Add(new Cue(124f, () => { Cabin.Caption("portal"); Cabin.Pillar(1); Portal.Open(); Audio.Unlock(); }));
-            _cues.Add(new Cue(134f, () => Portal.Launch()));
-            _cues.Add(new Cue(160f, () => Cabin.Caption("people")));
-            _cues.Add(new Cue(178f, () => Cabin.Caption("builders")));
+            // the past: the old village, the falaj and the fort
+            _cues.Add(new Cue(0.5f, () => Cabin.Caption("past")));
+            _cues.Add(new Cue(10f, () => Cabin.Caption("falaj")));
+            // recent years: the centuries roll by over the mosque and the museum
+            _cues.Add(new Cue(26f, () => { Cabin.Caption("recent"); Cabin.RollYear(U40Cabin.StartYear, 2026, 28f); }));
+            _cues.Add(new Cue(40f, () => Cabin.Caption("museum")));
+            // today, then the jump to 2040
+            _cues.Add(new Cue(54f, () => Cabin.Caption("today")));
+            _cues.Add(new Cue(60f, () => Cabin.Caption("us")));
+            _cues.Add(new Cue(68f, () => { Campus.BeginTransform(18f); Audio.PowerUp(); }));
+            _cues.Add(new Cue(70f, () => { Cabin.Caption("jump"); Cabin.RollYear(2026, 2040, 15f); }));
+            _cues.Add(new Cue(88f, () => { Cabin.Caption("campus"); Cabin.Pillar(0); }));
+            _cues.Add(new Cue(98f, () => Cabin.Caption("point")));
+            // 2040 as the plans draw it
+            _cues.Add(new Cue(116f, () => { Cabin.Caption("city"); Cabin.Pillar(2); City.StartStreams(); }));
+            _cues.Add(new Cue(128f, () => { Cabin.Caption("service"); City.SendService(); }));
+            _cues.Add(new Cue(152f, () => { Cabin.Caption("energy"); Cabin.Pillar(3); }));
+            _cues.Add(new Cue(172f, () => { Cabin.Caption("portal"); Cabin.Pillar(1); Portal.Open(); Audio.Unlock(); }));
+            _cues.Add(new Cue(182f, () => Portal.Launch()));
+            _cues.Add(new Cue(206f, () => Cabin.Caption("people")));
+            _cues.Add(new Cue(222f, () => Cabin.Caption("builders")));
             _cues.Add(new Cue(end, () => { Cabin.Caption("summit"); Audio.Good(); }));
             _cues.Add(new Cue(end + 4f, StartFinale));
         }

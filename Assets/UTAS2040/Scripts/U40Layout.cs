@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CIS.UTAS2040
 {
     /// <summary>
-    /// Where everything is, in metres. The ride starts at the campus heading north (+Z), crosses the city, runs along
+    /// Where everything is, in metres. The ride starts in an old village under a fort heading north (+Z), passes the mosque and the museum of recent years, then the campus as it is today, crosses the city, runs along
     /// the coast at sunset, then curves left up the mountains and ends at a summit station at night looking back over
     /// Muscat. Tune positions and timings here; every scene reads them.
     /// </summary>
@@ -12,32 +12,42 @@ namespace CIS.UTAS2040
         /// <summary>The cabin floor along the sky rail (the rail is 3.4 m above).</summary>
         public static readonly Vector3[] Route =
         {
-            new Vector3(0f, 4f, -60f),      // 0  valley station at the campus gate
-            new Vector3(0f, 6f, -30f),      // 1
-            new Vector3(0f, 22f, 25f),      // 2  climbing over the boulevard
-            new Vector3(0f, 34f, 95f),      // 3  the transformation (slow)
-            new Vector3(0f, 40f, 175f),     // 4
-            new Vector3(0f, 46f, 265f),     // 5  leaving the 2040 campus
-            new Vector3(10f, 58f, 420f),    // 6  over the city
-            new Vector3(35f, 64f, 600f),    // 7
-            new Vector3(70f, 72f, 760f),    // 8  city edge, the sea opens on the right
-            new Vector3(60f, 92f, 910f),    // 9  solar farm on the left, wind farm at sea
-            new Vector3(30f, 112f, 1060f),  // 10 green hydrogen on the coast, the portal ahead-right
-            new Vector3(-60f, 132f, 1200f), // 11 curving left into the mountains
-            new Vector3(-180f, 150f, 1260f),// 12
-            new Vector3(-320f, 162f, 1290f),// 13
-            new Vector3(-450f, 170f, 1240f),// 14
-            new Vector3(-535f, 175f, 1160f),// 15
-            new Vector3(-578f, 177f, 1075f),// 16
-            new Vector3(-565f, 178f, 1000f),// 17 summit station, facing back toward the city
+            new Vector3(0f, 6f, -560f),     // 0  valley station in the old village: the past
+            new Vector3(0f, 9f, -530f),     // 1
+            new Vector3(-6f, 26f, -470f),   // 2  climbing, the fort on its hill ahead-left
+            new Vector3(-14f, 40f, -390f),  // 3  passing the fort (slow)
+            new Vector3(-8f, 42f, -300f),   // 4  recent years: the mosque left, the museum right
+            new Vector3(0f, 36f, -215f),    // 5
+            new Vector3(0f, 24f, -130f),    // 6
+            new Vector3(0f, 14f, -60f),     // 7  over the campus gate: today, 2026
+            new Vector3(0f, 22f, 25f),      // 8  climbing over the boulevard
+            new Vector3(0f, 34f, 95f),      // 9  the transformation (slow)
+            new Vector3(0f, 40f, 175f),     // 10
+            new Vector3(0f, 46f, 265f),     // 11 leaving the 2040 campus
+            new Vector3(10f, 58f, 420f),    // 12 over Sultan Haitham City
+            new Vector3(35f, 64f, 600f),    // 13
+            new Vector3(70f, 72f, 760f),    // 14 city edge, the sea opens on the right
+            new Vector3(60f, 92f, 910f),    // 15 solar farm on the left, wind farm at sea
+            new Vector3(30f, 112f, 1060f),  // 16 green hydrogen on the coast, the portal ahead-right
+            new Vector3(-60f, 132f, 1200f), // 17 curving left into the mountains
+            new Vector3(-180f, 150f, 1260f),// 18
+            new Vector3(-320f, 162f, 1290f),// 19
+            new Vector3(-450f, 170f, 1240f),// 20
+            new Vector3(-535f, 175f, 1160f),// 21
+            new Vector3(-578f, 177f, 1075f),// 22
+            new Vector3(-565f, 178f, 1000f),// 23 summit station, facing back toward the city
         };
+
+        /// <summary>The control point the Duqm portal turns to face (green hydrogen on the coast).</summary>
+        public const int PortalViewer = 16;
 
         /// <summary>
         /// The ride's clock: (seconds, control point index). The cabin passes each control point at that time; between
-        /// them its speed changes smoothly. The first two keys are a gentle start.
+        /// them its speed changes smoothly. The first two keys are a gentle start. Past (0–30 s), recent years (30–56 s),
+        /// today and the jump (56–86 s), then 2040.
         /// </summary>
-        public static readonly float[] KeyTimes = { 0f, 5f, 22f, 50f, 66f, 102f, 130f, 156f, 198f, 212f };
-        public static readonly int[] KeyPoints = { 0, -1, 3, 4, 5, 8, 10, 12, 16, 17 }; // -1: two metres after the start
+        public static readonly float[] KeyTimes = { 0f, 5f, 24f, 42f, 56f, 70f, 98f, 114f, 150f, 178f, 204f, 236f, 250f };
+        public static readonly int[] KeyPoints = { 0, -1, 3, 5, 7, 9, 10, 11, 14, 16, 18, 22, 23 }; // -1: two metres after the start
 
         public static float Arrive { get { return KeyTimes[KeyTimes.Length - 1]; } }
 
@@ -46,6 +56,11 @@ namespace CIS.UTAS2040
         public static readonly Vector3 CityCentre = new Vector3(0f, 0f, 540f);
         public static readonly Vector3 Massif = new Vector3(-600f, 0f, 1350f);
         public static readonly Vector3 Portal = new Vector3(150f, 215f, 1720f);
+        /// <summary>The fort's hill (west of the line) and the old village with its oasis around the valley station.</summary>
+        public static readonly Vector3 FortHill = new Vector3(-150f, 0f, -400f);
+        public const float FortHillR = 85f, FortHillH = 34f, FortTop = 32f;
+        public static readonly Vector3 Village = new Vector3(-40f, 0f, -575f);
+        public static readonly Vector3 Oasis = new Vector3(95f, 0f, -520f);
         public const float CoastX = 200f, CoastZ = 700f, NorthSeaZ = 1720f;
 
         /// <summary>Raw ground height before the rail's clearance is applied (see <see cref="U40Land.Ground"/>).</summary>
@@ -65,6 +80,16 @@ namespace CIS.UTAS2040
                 float n = Fbm(x * 0.0035f, z * 0.0035f);
                 float ridged = 1f - Mathf.Abs(Mathf.PerlinNoise(x * 0.009f + 3f, z * 0.009f + 11f) * 2f - 1f);
                 h += mask * (110f + 170f * n + 40f * ridged * ridged);
+            }
+
+            // the past: the fort's hill with a flat top, a rugged ridge behind it (watchtowers) and a lower ridge east
+            {
+                float fd = Mathf.Sqrt((x - FortHill.x) * (x - FortHill.x) + (z - FortHill.z) * (z - FortHill.z));
+                h += FortHillH * U40Build.Smooth(FortHillR, FortTop, fd) * (fd < FortTop ? 1f : 0.85f + 0.3f * Mathf.PerlinNoise(x * 0.05f, z * 0.05f));
+                float rd = Mathf.Sqrt((x + 330f) * (x + 330f) * 0.6f + (z + 470f) * (z + 470f));
+                h += U40Build.Smooth(170f, 20f, rd) * (52f + 30f * Fbm(x * 0.01f + 3f, z * 0.01f));
+                float ed = Mathf.Sqrt((x - 250f) * (x - 250f) + (z + 600f) * (z + 600f) * 0.5f);
+                h += U40Build.Smooth(130f, 15f, ed) * (30f + 22f * Fbm(x * 0.012f, z * 0.012f + 7f));
             }
 
             // coastal hills just inland of the shore

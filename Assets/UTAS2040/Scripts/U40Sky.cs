@@ -41,8 +41,8 @@ namespace CIS.UTAS2040
 
     /// <summary>
     /// The sky and the time of day. A gradient dome follows the head; the sun, moon and stars sit on a pivot that
-    /// turns with the world (the world moves past the cabin, so the sky must turn with it). Morning over the campus,
-    /// noon over the city, sunset over the coast, night at the summit. An equirectangular photo at
+    /// turns with the world (the world moves past the cabin, so the sky must turn with it). Golden hour from the start,
+    /// the sun setting over Duqm, dusk on the climb, night at the summit. An equirectangular photo at
     /// Resources/UTAS2040/Tex/sky replaces the gradient by day.
     /// </summary>
     public class U40Sky : MonoBehaviour
@@ -52,12 +52,12 @@ namespace CIS.UTAS2040
         // azimuth: degrees from +Z toward +X (the ride starts heading +Z, north)
         public static readonly U40TimeKey[] Keys =
         {
-            new U40TimeKey(0f,   30f, 105f, "#4c8ad3", "#cfe2f1", "#a7b7c4", "#fff0d8", 1.35f, "#a4c3e3", "#cfd8de", "#8c7d68", 350f, 2600f, 0f),
-            new U40TimeKey(72f,  58f, 150f, "#3b7cd0", "#d9e8f3", "#b3c2cc", "#ffffff", 1.5f,  "#a9c8e8", "#d5dde2", "#8f806b", 450f, 3000f, 0f),
-            new U40TimeKey(112f, 14f, -55f, "#4a72b5", "#f2c48d", "#a88f78", "#ffd39c", 1.15f, "#90a6c7", "#e0b58f", "#7a6352", 320f, 2700f, 0.05f),
-            new U40TimeKey(138f, 1f,  -68f, "#2e3d78", "#ff8c4e", "#6b4b45", "#ff9a52", 0.85f, "#56638f", "#c98163", "#4a3a38", 260f, 2500f, 0.25f),
-            new U40TimeKey(165f, -8f, -78f, "#131b43", "#7a4a78", "#2a2236", "#9fb3ff", 0.28f, "#2a3460", "#4a3a5a", "#1a1622", 320f, 3200f, 0.7f),
-            new U40TimeKey(195f, -24f, -90f, "#050914", "#1a2440", "#0b0f18", "#9fb3ff", 0.22f, "#18213d", "#1c2238", "#0c0e14", 450f, 3800f, 1f),
+            // golden hour from the first second: a low warm sun, long shadows and a soft haze (the ride is one long sunset)
+            new U40TimeKey(0f,   9f,  -72f, "#3f5c9c", "#f7c086", "#a3866c", "#ffc98a", 1.3f,  "#8ea1c6", "#e6b38a", "#765c4a", 240f, 2300f, 0.06f),
+            new U40TimeKey(120f, 6f,  -74f, "#3a5394", "#f9b47a", "#9c7d66", "#ffbd7a", 1.25f, "#8798c0", "#e3a983", "#6f5546", 240f, 2400f, 0.1f),
+            new U40TimeKey(172f, 1f,  -76f, "#2e3d78", "#ff8c4e", "#6b4b45", "#ff9a52", 0.85f, "#56638f", "#c98163", "#4a3a38", 260f, 2500f, 0.28f),
+            new U40TimeKey(205f, -7f, -80f, "#131b43", "#7a4a78", "#2a2236", "#9fb3ff", 0.28f, "#2a3460", "#4a3a5a", "#1a1622", 320f, 3200f, 0.7f),
+            new U40TimeKey(238f, -22f, -90f, "#050914", "#1a2440", "#0b0f18", "#9fb3ff", 0.22f, "#18213d", "#1c2238", "#0c0e14", 450f, 3800f, 1f),
         };
 
         static readonly Vector3 MoonDir = Dir(38f, 160f);

@@ -11,7 +11,7 @@ namespace CIS.UTAS2040
     /// </summary>
     public class U40Terrain : MonoBehaviour
     {
-        const float MinX = -1500f, MaxX = 1500f, MinZ = -300f, MaxZ = 2400f;
+        const float MinX = -1500f, MaxX = 1500f, MinZ = -900f, MaxZ = 2400f;
 
         U40App _app;
         readonly List<Transform> _rotors = new List<Transform>();

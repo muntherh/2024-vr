@@ -30,7 +30,7 @@ namespace CIS.UTAS2040
         {
             _app = app;
             var centre = U40Layout.Portal;
-            var viewer = U40Layout.Route[10];
+            var viewer = U40Layout.Route[U40Layout.PortalViewer];
             _toViewer = viewer - centre;
             _toViewer.y = 0f;
             _toViewer.Normalize();

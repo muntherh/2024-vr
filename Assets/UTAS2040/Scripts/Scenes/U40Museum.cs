@@ -8,18 +8,19 @@ namespace CIS.UTAS2040
     /// The Oman Across Ages Museum as the club's web game OMAN 2040 rebuilt it (an artistic reconstruction): the
     /// leaning limestone blade rising to a 46 m apex, its bronze east face over a glazed link, the limestone cube with
     /// its tall glowing window standing over a reflecting pool, the bronze entrance canopy and the stepped gallery
-    /// halls behind with stone fins. It stands west of the line where the city ends, its front toward the coming cabin.
+    /// halls behind with stone fins. It belongs to recent years, so it stands east of the line between the fort and the
+    /// campus, its front toward the coming cabin.
     /// Built in the web game's own coordinates (+Z toward the front), mirrored into place.
     /// </summary>
     public class U40Museum : MonoBehaviour
     {
         /// <summary>Where the web game's origin sits in the world.</summary>
-        public static readonly Vector3 Origin = new Vector3(-170f, 0f, 660f);
+        public static readonly Vector3 Origin = new Vector3(125f, 0f, -235f);
         /// <summary>The footprint's centre and half size (x, z), kept free of city blocks.</summary>
-        public static readonly Vector3 Site = new Vector3(-165f, 0f, 688f);
+        public static readonly Vector3 Site = new Vector3(130f, 0f, -207f);
         public static readonly Vector2 HalfSize = new Vector2(84f, 76f);
-        /// <summary>The top of the blade (a data arc from the city ends here).</summary>
-        public static readonly Vector3 Apex = new Vector3(-148f, 46f, 673f);
+        /// <summary>The top of the blade.</summary>
+        public static readonly Vector3 Apex = new Vector3(147f, 46f, -222f);
 
         // the web game's dimensions (MUS.B, MUS.K, MUS.CUBE, MUS.SP, MUS.POOL)
         const float X0 = -74f, X1 = 22f, ZS = -8f, ZN = -50f, ApexH = 46f, Lean = 5f, NeH = 20f, Low = 0.8f, LinkH = 10f;
