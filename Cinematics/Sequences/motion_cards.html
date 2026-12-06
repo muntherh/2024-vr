@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;font-weight:600;src:url(montserrat-latin-600-normal.woff2)}
+@font-face{font-family:M;font-weight:800;src:url(montserrat-latin-800-normal.woff2)}
+@font-face{font-family:M;font-weight:900;src:url(montserrat-latin-900-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#02040b;overflow:hidden;font-family:Inter,sans-serif;color:#eef4ff}
+:root{--u:1vmin}
+.stage{position:absolute;inset:0}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse 60% 45% at 50% 55%,rgba(34,166,240,.18),transparent 70%),radial-gradient(ellipse 45% 30% at 50% 40%,rgba(34,211,176,.12),transparent 70%),#02040b}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+.center{position:absolute;left:50%;transform:translate(-50%,-50%);text-align:center}
+.emblem{top:38%;width:calc(var(--u)*30);height:calc(var(--u)*30)}
+.emblem img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 calc(var(--u)*3) rgba(34,211,176,.55))}
+.ring{position:absolute;inset:-14%;width:128%;height:128%}
+.title{top:68%;width:92vw}
+.t1{font-family:M;font-weight:900;font-size:calc(var(--u)*11);letter-spacing:.06em;line-height:1}
+.t2{font-family:M;font-weight:600;font-size:calc(var(--u)*3.6);letter-spacing:.42em;margin-top:calc(var(--u)*2.4);background:linear-gradient(90deg,#22d3b0,#1fc2d8,#22a6f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.t3{font-size:calc(var(--u)*2.3);color:#9fb0cc;margin-top:calc(var(--u)*3)}
+.orbit{position:absolute;left:50%;top:50%;width:calc(var(--u)*120);height:calc(var(--u)*40);transform:translate(-50%,-50%)}
+.planet{position:absolute;width:calc(var(--u)*11);height:calc(var(--u)*11);transform:translate(-50%,-50%)}
+.planet img{width:100%;height:100%}
+.logos{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*6)}
+.logos img.club{height:calc(var(--u)*9)} .logos img.utas{height:calc(var(--u)*7)}
+.credit{position:absolute;left:50%;bottom:19%;transform:translateX(-50%);font-family:M;font-weight:600;font-size:calc(var(--u)*2.6);letter-spacing:.08em;white-space:nowrap}
+.portrait .title{top:66%} .portrait .t1{font-size:calc(var(--u)*13)} .portrait .t2{font-size:calc(var(--u)*3.4);letter-spacing:.3em}
+.portrait .emblem{top:34%;width:calc(var(--u)*46);height:calc(var(--u)*46)}
+.portrait .orbit{width:calc(var(--u)*95)}
+.portrait .credit{bottom:15%;font-size:calc(var(--u)*3.2)}
+.portrait .logos{bottom:5%}
+</style></head><body><div class="stage" id="stage"><div class="bg"></div><svg id="stars"></svg></div>
+<script>
+const P=new URLSearchParams(location.search), kind=P.get('card')||'title', portrait=P.get('ar')==='9x16';
+if(portrait) document.body.classList.add('portrait');
+const st=document.getElementById('stage'); let seed=7; const r=()=>(seed=(seed*1664525+1013904223)%4294967296)/4294967296;
+const svg=document.getElementById('stars'); svg.setAttribute('viewBox','0 0 1000 1000'); svg.setAttribute('preserveAspectRatio','none');
+let s=''; for(let i=0;i<260;i++){s+=`<circle cx="${r()*1000}" cy="${r()*1000}" r="${r()<.08?1.6:.6+r()*.8}" fill="#dbe8ff" opacity="${.2+r()*.6}"/>`} svg.innerHTML=s;
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;const n=d.firstElementChild;st.appendChild(n);return n};
+const planets=['is','net','sec','ai','se'];
+let parts={};
+if(kind==='title'){
+  parts.emblem=el(`<div class="center emblem"><svg class="ring" viewBox="0 0 100 100"><circle id="ring" cx="50" cy="50" r="48" fill="none" stroke="#22d3b0" stroke-width=".7" stroke-dasharray="302" stroke-dashoffset="302" transform="rotate(-90 50 50)"/></svg><img src="club.png"></div>`);
+  parts.orbit=el(`<div class="orbit"></div>`);
+  planets.forEach((p,i)=>{parts['p'+i]=el(`<div class="planet"><img src="planet_${p}.png"></div>`)});
+  parts.title=el(`<div class="center title"><div class="t1">MAJORS ORBIT</div><div class="t2">THE CIPHER PROTOCOL</div></div>`);
+}else{
+  parts.title=el(`<div class="center title" style="top:${portrait?50:50}%"><div class="t1">MAJORS ORBIT</div><div class="t2">THE CIPHER PROTOCOL</div><div class="t3">Five specializations. Seven games. One journey.</div></div>`);
+  planets.forEach((p,i)=>{parts['p'+i]=el(`<div class="planet"><img src="planet_${p}.png"></div>`)});
+  parts.credit=el(`<div class="credit">Built by Munther Al-Harasi</div>`);
+  parts.logos=el(`<div class="logos"><img class="club" src="club.png"><img class="utas" src="utas-logo-white.png"></div>`);
+}
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t), clamp=(t)=>t<0?0:t>1?1:t;
+const W=()=>innerWidth,H=()=>innerHeight;
+window.frame=(t)=>{ // t seconds
+  if(kind==='title'){
+    const a=ease(t/1.4); parts.emblem.style.opacity=a; parts.emblem.style.transform=`translate(-50%,-50%) scale(${.86+.14*a})`;
+    document.getElementById('ring').setAttribute('stroke-dashoffset',302*(1-ease((t-.3)/1.6)));
+    const out=1-ease((t-3.2)/.8); parts.emblem.style.opacity=a*out;
+    planets.forEach((p,i)=>{const n=parts['p'+i]; const k=ease((t-1.4-i*.18)/1.2);
+      const ang=(-90+i*72+ t*9)*Math.PI/180; const rx=(portrait?.42:.32)*W(), ry=(portrait?.07:.11)*H();
+      n.style.left=(W()/2+Math.cos(ang)*rx)+'px'; n.style.top=(H()*(portrait?.38:.4)+Math.sin(ang)*ry)+'px';
+      const depth=(Math.sin(ang)+1)/2; n.style.transform=`translate(-50%,-50%) scale(${(.55+.55*depth)*k})`; n.style.opacity=k*(t>3.2?1-.6*ease((t-3.2)/.8):1); n.style.zIndex=Math.round(depth*10)});
+    const tk=ease((t-3.4)/1.1); parts.title.style.opacity=tk; parts.title.style.transform=`translate(-50%,-50%) translateY(${(1-tk)*14}px)`;
+    parts.title.querySelector('.t2').style.letterSpacing=(portrait?.3:.42)+(1-tk)*.2+'em';
+    document.getElementById('stage').style.opacity=1-ease((t-5.4)/.6)*0;
+  }else{
+    const tk=ease(t/1.2); parts.title.style.opacity=tk*(1-ease((t-5.3)/.7)); parts.title.style.transform=`translate(-50%,-50%) scale(${.96+.04*tk})`;
+    planets.forEach((p,i)=>{const n=parts['p'+i]; const k=ease((t-.4-i*.12)/1);
+      const ang=(-90+i*72+t*12)*Math.PI/180; const rx=(portrait?.4:.3)*W(), ry=(portrait?.035:.06)*H();
+      n.style.left=(W()/2+Math.cos(ang)*rx)+'px'; n.style.top=(H()*(portrait?.24:.2)+Math.sin(ang)*ry)+'px';
+      const depth=(Math.sin(ang)+1)/2; n.style.transform=`translate(-50%,-50%) scale(${(.45+.45*depth)*k})`; n.style.opacity=k*(1-ease((t-5.3)/.7))});
+    const c=ease((t-1.6)/1); parts.credit.style.opacity=c*(1-ease((t-5.3)/.7)); parts.logos.style.opacity=ease((t-2.2)/1)*(1-ease((t-5.3)/.7));
+  }
+};
+window.ready=Promise.all([...document.images].map(i=>i.complete?1:new Promise(o=>i.onload=o))).then(()=>document.fonts.ready);
+</script></body></html>

@@ -1,0 +1,14 @@
+{
+    "name": "CIS.MajorsOrbit.Core",
+    "rootNamespace": "CIS.MajorsOrbit",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

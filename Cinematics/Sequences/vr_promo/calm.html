@@ -1,0 +1,323 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Majors Orbit VR promo</title>
+<style>
+@font-face{font-family:M;src:url(montserrat-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:M;src:url(montserrat-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:M;src:url(montserrat-latin-900-normal.woff2);font-weight:900}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02040b}
+#bg{position:absolute;inset:0;background:
+  radial-gradient(ellipse 42% 38% at 50% 50%, rgba(34,211,176,.20) 0%, rgba(34,166,240,.08) 45%, rgba(0,0,0,0) 75%),
+  radial-gradient(ellipse at 50% 45%, #0c1d3c 0%, #050b1e 50%, #02040b 100%)}
+#floor{position:absolute;left:50%;width:60%;height:9%;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(34,211,176,.35), rgba(34,166,240,.10) 45%, rgba(0,0,0,0) 72%)}
+canvas{position:absolute;inset:0}
+.layer{position:absolute;inset:0;pointer-events:none}
+#vig{background:radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%)}
+#scrimB{background:linear-gradient(to top, rgba(2,4,11,.85) 0%, rgba(2,4,11,.35) 30%, rgba(2,4,11,0) 50%)}
+#scrim{background:rgba(2,5,14,1)}
+#flash{background:radial-gradient(circle at 50% 50%, rgba(235,255,250,1) 0%, rgba(120,240,215,.85) 30%, rgba(34,166,240,.35) 62%, rgba(34,166,240,0) 85%)}
+#black{background:#000}
+.t{position:absolute;left:0;right:0;text-align:center;font-family:M;color:#eef4ff;white-space:nowrap}
+.grad{background:linear-gradient(90deg,#22d3b0 0%,#2fd6e0 50%,#22a6f0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hint{font-weight:800;color:#bff6ea;display:flex;align-items:center;justify-content:center;gap:.9em}
+#hint i{display:block;height:2px;width:3.2em;background:linear-gradient(90deg,rgba(34,211,176,0),#22d3b0)}
+#hint i.r{background:linear-gradient(90deg,#22d3b0,rgba(34,211,176,0))}
+#title .big{font-weight:900;line-height:.95;text-shadow:0 6px 40px rgba(34,211,176,.25)}
+#title .sub{font-weight:800}
+#title .tag{font-weight:600;color:#9fb0cc}
+#end{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#end .kick{font-weight:800}
+#end .by{font-weight:600;color:#a9b8d2}
+#end .name{font-weight:800;color:#fff}
+#plate{display:flex;align-items:center}
+#plate .div{background:rgba(238,244,255,.28)}
+#end .club{font-weight:600;color:#8ea0bf}
+#scan{background:repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0 1px, rgba(0,0,0,0) 1px 4px)}
+#hook,#beat{font-weight:900;top:50%;transform:translateY(-50%)}
+#hook span{display:inline-block;width:.8em;text-align:center}
+#hook span.sp{width:.38em}
+.bar{position:absolute;left:0;right:0;background:#000;height:0}
+#barT{top:0}#barB{bottom:0}
+#hook,#beat,#scan,#title,#end,.bar,#scrimB,#scrim,#flash{display:none!important}
+iframe.card{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0}
+</style></head>
+<body>
+<div id="bg" class="layer"></div><div id="floor"></div>
+<div id="vig" class="layer"></div>
+<div id="scrimB" class="layer"></div>
+<div id="scrim" class="layer"></div>
+<div id="hint" class="t"><i></i><span>STEP INTO VR</span><i class="r"></i></div>
+<div id="title" class="t"><div class="big"></div><div class="sub grad">THE CIPHER PROTOCOL</div><div class="tag">A VR EXPERIENCE</div></div>
+<div id="end" class="layer">
+  <div class="kick grad t" style="position:static">ARE YOU READY?</div>
+  <div class="by t" style="position:static">Built by <span class="name"></span></div>
+  <div id="plate"><img id="clubImg" src="club.png"><div class="div"></div><img id="utasImg" src="utas_color.png"></div>
+  <div class="club t" style="position:static">CIS · Scientific Club · UTAS Muscat</div>
+</div>
+<div id="beat" class="t"></div>
+<div id="scan" class="layer"></div>
+<div id="flash" class="layer"></div>
+<iframe class="card" id="cardT"></iframe><iframe class="card" id="cardE"></iframe>
+<div id="black" class="layer"></div>
+<div id="hook" class="t"></div>
+<div id="barT" class="bar"></div><div id="barB" class="bar"></div>
+<script type="importmap">{"imports":{"three":"./package/build/three.module.js","three/addons/":"./package/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const portrait = new URLSearchParams(location.search).get('ar') === '9x16';
+const W = innerWidth, H = innerHeight, A = W / H;
+const $ = s => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ramp = (t, a, b) => clamp((t - a) / (b - a));
+const sm = k => k * k * (3 - 2 * k);
+const eio = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eout = k => 1 - Math.pow(1 - k, 3);
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+document.body.insertBefore(renderer.domElement, $('#vig'));
+const pmrem = new THREE.PMREMGenerator(renderer);
+const env = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+const loader = new THREE.TextureLoader();
+const tex = async (u, srgb = true) => { const t = await loader.loadAsync(u); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+function dotTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.6)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t;
+}
+const dot = dotTexture();
+
+// ---------- planet world (rendered into the lenses, then full screen) ----------
+const ps = new THREE.Scene(); ps.background = new THREE.Color(0x030716);
+const pcam = new THREE.PerspectiveCamera(portrait ? 58 : 36, A, 0.1, 600);
+ps.add(new THREE.AmbientLight(0x7083a8, 0.45));
+const sun = new THREE.DirectionalLight(0xffffff, 2.8); sun.position.set(-7, 6, 9); ps.add(sun);
+const fill = new THREE.DirectionalLight(0x22a6f0, 0.9); fill.position.set(7, -2, -5); ps.add(fill);
+const R = portrait ? 2.9 : 3.9;
+const planetDefs = [['net', 0.82, 0x5ab4ff], ['sec', 1.0, 0x22d3b0], ['ai', 0.84, 0xa78bfa], ['se', 0.78, 0xff9a6a], ['is', 0.8, 0xffd27a]];
+const atmoMat = c => new THREE.ShaderMaterial({
+  uniforms: { color: { value: new THREE.Color(c) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader: `uniform vec3 color; varying vec3 vN; varying vec3 vV; void main(){ float f=pow(1.0-max(dot(vN,vV),0.0),2.2); gl_FragColor=vec4(color*f*1.6,f); }`
+});
+const planets = [];
+const orbit = new THREE.Group(); ps.add(orbit);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0x22d3b0, transparent: true, opacity: .45, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+const ring = new THREE.Mesh(new THREE.RingGeometry(R - .015, R + .015, 256), ringMat); ring.rotation.x = -Math.PI / 2; orbit.add(ring);
+const ring2 = new THREE.Mesh(new THREE.RingGeometry(R * 1.42 - .01, R * 1.42 + .01, 256), new THREE.MeshBasicMaterial({ color: 0x22a6f0, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }));
+ring2.rotation.x = -Math.PI / 2; orbit.add(ring2);
+const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0x7ff5dc, blending: THREE.AdditiveBlending, transparent: true, opacity: .9, depthWrite: false }));
+core.scale.setScalar(2.4); orbit.add(core);
+const core2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: 0x22a6f0, blending: THREE.AdditiveBlending, transparent: true, opacity: .5, depthWrite: false }));
+core2.scale.setScalar(6.5); orbit.add(core2);
+{ // nebula and stars
+  const r = rng(7), n = 2600, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const u = r() * 2 - 1, a = r() * Math.PI * 2, d = 60 + r() * 140, s = Math.sqrt(1 - u * u);
+    pos.set([Math.cos(a) * s * d, u * d, Math.sin(a) * s * d], i * 3);
+    const b = .45 + r() * .55, tint = r(); col.set(tint < .2 ? [b * .6, b, b * .9] : tint < .35 ? [b * .6, b * .8, b] : [b, b, b], i * 3);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  ps.add(new THREE.Points(g, new THREE.PointsMaterial({ size: 1.1, map: dot, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })));
+  [[0x22d3b0, -60, 20, -120, 120, .10], [0x22a6f0, 70, -10, -140, 150, .10], [0x7c5cff, 10, 40, -160, 130, .06]].forEach(([c, x, y, z, s, o]) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false }));
+    sp.position.set(x, y, z); sp.scale.setScalar(s); ps.add(sp);
+  });
+}
+const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
+
+// ---------- headset ----------
+const hs = new THREE.Scene(); hs.environment = env;
+const hcam = new THREE.PerspectiveCamera(portrait ? 50 : 30, A, 0.02, 100);
+hs.add(new THREE.HemisphereLight(0xcfe6ff, 0x0a1020, 0.5));
+const key = new THREE.DirectionalLight(0xffffff, 0); key.position.set(-3, 4, 5); hs.add(key);
+const rimA = new THREE.DirectionalLight(0x22d3b0, 3.0); rimA.position.set(5, 1.5, -3); hs.add(rimA);
+const rimB = new THREE.DirectionalLight(0x22a6f0, 2.4); rimB.position.set(-5, -1, -3); hs.add(rimB);
+const headset = new THREE.Group(); hs.add(headset);
+// a standalone headset in the shape of a Quest 2 (no brand): one smooth white front housing with four tracking
+// cameras on the corners, a grey facial interface, white side arms with a back loop and a top strap
+const shellMat = new THREE.MeshPhysicalMaterial({ color: 0xf1f3f6, roughness: .42, metalness: 0, clearcoat: .35, clearcoatRoughness: .4, envMapIntensity: .75 });
+const shell = new THREE.Mesh(new RoundedBoxGeometry(1.9, 1.04, .62, 8, .3), shellMat); shell.position.z = .06; headset.add(shell);
+const front = new THREE.Mesh(new RoundedBoxGeometry(1.84, .98, .14, 8, .07), shellMat); front.position.z = .32; headset.add(front);
+const seam = new THREE.Mesh(new RoundedBoxGeometry(1.8, .94, .02, 6, .01), new THREE.MeshStandardMaterial({ color: 0x9aa3b0, roughness: .6 })); seam.position.z = .245; headset.add(seam);
+function rrect(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
+const glowMat = new THREE.MeshBasicMaterial({ color: 0x3ff0cc, toneMapped: false });
+const led = new THREE.Mesh(new THREE.CircleGeometry(.014, 20), glowMat); led.position.set(.72, -.33, .3905); headset.add(led);
+const sensorMat = new THREE.MeshPhysicalMaterial({ color: 0x05070c, roughness: .08, metalness: .4, clearcoat: 1 });
+const sensorRing = new THREE.MeshStandardMaterial({ color: 0x2a3140, roughness: .5 });
+for (const [x, y] of [[-.68, .3], [.68, .3], [-.68, -.3], [.68, -.3]]) {
+  const r1 = new THREE.Mesh(new THREE.CircleGeometry(.058, 32), sensorRing); r1.position.set(x, y, .3902); headset.add(r1);
+  const s = new THREE.Mesh(new THREE.CircleGeometry(.04, 32), sensorMat); s.position.set(x, y, .3904); headset.add(s);
+}
+const emblem = new THREE.Mesh(new THREE.PlaneGeometry(.3, .3), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, opacity: 0 })); emblem.position.set(0, .02, .3906); headset.add(emblem);
+const cushion = new THREE.Mesh(new RoundedBoxGeometry(1.74, .92, .24, 6, .11), new THREE.MeshStandardMaterial({ color: 0x3a3f49, roughness: .95 })); cushion.position.z = -.33; headset.add(cushion);
+const nose = new THREE.Mesh(new THREE.CircleGeometry(.17, 40, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0x15181f, roughness: 1 })); nose.position.set(0, -.462, -.452); nose.rotation.y = Math.PI; headset.add(nose);
+const strapMat = new THREE.MeshStandardMaterial({ color: 0xe2e6ec, roughness: .7, transparent: true });
+const strap = new THREE.Mesh(new THREE.TorusGeometry(.97, .05, 14, 72, Math.PI), strapMat); strap.rotation.x = -Math.PI / 2; strap.scale.set(1, 1.4, 2.4); strap.position.z = -.12; headset.add(strap);
+const topG = new THREE.Group(); topG.position.set(0, .25, -.83); topG.rotation.x = -Math.atan2(.25, .73); headset.add(topG);
+const topStrap = new THREE.Mesh(new THREE.TorusGeometry(Math.hypot(.25, .73), .045, 12, 56, Math.PI), strapMat); topStrap.rotation.y = Math.PI / 2; topStrap.scale.set(1, .72, 1.8); topG.add(topStrap);
+const lensUniforms = { map: { value: rt.texture }, crop: { value: new THREE.Vector2(.9 * Math.min(W, H) / W, .9 * Math.min(W, H) / H) }, power: { value: 0 } };
+const lensMat = new THREE.ShaderMaterial({
+  uniforms: lensUniforms,
+  vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader: `uniform sampler2D map; uniform vec2 crop; uniform float power; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    void main(){ vec2 c=vUv-.5; float r=length(c)*2.;
+      vec3 img=texture2D(map, .5+c*crop).rgb;
+      vec3 glass=vec3(.012,.02,.035)+vec3(.05,.09,.12)*pow(1.-max(dot(vN,vV),0.),3.);
+      vec3 col=mix(glass, img, power*(1.-.55*smoothstep(.7,1.,r)));
+      col+=vec3(.13,.83,.69)*smoothstep(.82,1.,r)*.55*power;
+      gl_FragColor=vec4(col,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+});
+const lenses = [];
+for (const x of [-.36, .36]) {
+  const h = new THREE.Mesh(new THREE.TorusGeometry(.235, .035, 16, 64), new THREE.MeshPhysicalMaterial({ color: 0x0b0f18, roughness: .3, metalness: .6 }));
+  h.position.set(x, .03, -.455); headset.add(h);
+  const l = new THREE.Mesh(new THREE.CircleGeometry(.235, 96), lensMat); l.position.set(x, .03, -.458); l.rotation.y = Math.PI; headset.add(l); lenses.push(l);
+}
+const LENS_R = .235, D_END = .2;
+
+// ---------- overlays ----------
+const S = portrait ? W / 1080 : H / 1080; // px scale
+const hint = $('#hint'), title = $('#title'), big = title.querySelector('.big'), sub = title.querySelector('.sub'), tag = title.querySelector('.tag');
+big.innerHTML = portrait ? 'MAJORS<br>ORBIT' : 'MAJORS ORBIT';
+document.querySelector('#end .name').textContent = 'Munther Al-Harasi';
+// keep the exact credit string in the DOM text: "Built by Munther Al-Harasi"
+Object.assign(hint.style, { fontSize: 30 * S + 'px', letterSpacing: '.45em', bottom: (portrait ? 330 : 110) * S + 'px' });
+Object.assign(big.style, { fontSize: (portrait ? 168 : 132) * S + 'px', letterSpacing: '.05em' });
+Object.assign(sub.style, { fontSize: (portrait ? 44 : 42) * S + 'px', letterSpacing: '.42em', marginTop: 18 * S + 'px' });
+Object.assign(tag.style, { fontSize: (portrait ? 34 : 28) * S + 'px', marginTop: 22 * S + 'px', letterSpacing: '.04em' });
+title.style.bottom = (portrait ? 300 : 96) * S + 'px';
+const floor = $('#floor'); floor.style.top = (portrait ? 58 : 67) + '%';
+const end = $('#end'), kick = end.querySelector('.kick'), by = end.querySelector('.by'), plate = $('#plate'), club = end.querySelector('.club');
+Object.assign(kick.style, { fontSize: 34 * S + 'px', letterSpacing: '.32em' });
+Object.assign(by.style, { fontSize: (portrait ? 40 : 40) * S + 'px', marginTop: 36 * S + 'px', whiteSpace: portrait ? 'normal' : 'nowrap', lineHeight: 1.15 });
+end.querySelector('.name').style.fontSize = (portrait ? 84 : 72) * S + 'px';
+if (portrait) end.querySelector('.name').style.display = 'block';
+const LOGO_H = (portrait ? 175 : 165) * S;
+Object.assign(plate.style, { marginTop: 54 * S + 'px', padding: `${34 * S}px ${48 * S}px`, borderRadius: 30 * S + 'px', gap: 40 * S + 'px' });
+$('#clubImg').style.height = LOGO_H + 'px';
+$('#utasImg').style.height = LOGO_H * .92 + 'px';
+Object.assign(plate.querySelector('.div').style, { width: 2 * S + 'px', height: LOGO_H * .8 + 'px' });
+Object.assign(club.style, { fontSize: 24 * S + 'px', marginTop: 34 * S + 'px', letterSpacing: '.14em' });
+const set = (el, o, y = 0, extra = '') => { el.style.opacity = o; el.style.transform = `translateY(${y}px) ${extra}`; };
+
+// ---------- timeline (teaser, 15 s) ----------
+const H0 = 1.5, T_CUT = 5.9, K = 5.0 / (T_CUT - H0); // headset clip runs in its own time th = (t - H0) * K, cut at th = 5
+const HT_TURN = 3.75, HT_CUT = 5.0, SLAM = 9.0, END = 11.0, TOTAL = 15.0;
+const BEATS = [[6.55, 'FIVE WORLDS.'], [7.35, 'ONE CIPHER.'], [8.15, 'YOUR MOVE.']];
+const v = new THREE.Vector3(), look = new THREE.Vector3();
+const hash = (a, b) => { let h = Math.imul(a * 374761393 + b * 668265263, 1274126177); h ^= h >>> 13; h = Math.imul(h, 1103515245); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&*@';
+const HOOK = 'CAN YOU CRACK IT?';
+const hookEl = $('#hook'); hookEl.style.fontSize = (portrait ? 74 : 92) * S + 'px';
+hookEl.innerHTML = [...HOOK].map(c => `<span class="${c === ' ' ? 'sp' : ''}"></span>`).join('');
+const hookSpans = [...hookEl.children];
+const beatEl = $('#beat'); beatEl.style.fontSize = (portrait ? 96 : 138) * S + 'px'; beatEl.style.letterSpacing = '.04em';
+const rgb = (dx) => dx ? `${dx}px 0 rgba(255,46,110,.75), ${-dx}px 0 rgba(34,211,176,.85)` : 'none';
+function planetCam(t) {
+  const u = sm(ramp(t, 3.5, TOTAL));
+  if (portrait) pcam.position.set(Math.sin(u * 2.2) * .6, lerp(6.4, 4.7, u), lerp(16.5, 12.2, u));
+  else pcam.position.set(Math.sin(u * 2.2) * .9, lerp(3.4, 2.4, u), lerp(14.5, 10.2, u));
+  pcam.lookAt(0, portrait ? -1.9 : -1.15, 0);
+}
+function planetsAt(t) {
+  const base = .4 + t * .26;
+  planets.forEach((p, i) => {
+    const a = base + i * Math.PI * 2 / 5;
+    p.g.position.set(Math.cos(a) * R, Math.sin(a * 2 + i) * .12, Math.sin(a) * R);
+    p.m.rotation.y = t * .4 + i * 1.3;
+  });
+  core.material.opacity = .75 + .15 * Math.sin(t * 2.4);
+}
+const glowBase = new THREE.Color(0x3ff0cc);
+function headsetAt(th) {
+  let yaw;
+  if (th < 2.0) yaw = lerp(-.75, .22, eout(th / 2.0));
+  else yaw = lerp(.22, Math.PI, eio(ramp(th, 2.0, HT_TURN)));
+  const settle = 1 - ramp(th, HT_TURN - .4, HT_TURN + .2);
+  headset.rotation.set(.1 * settle, yaw, .03 * Math.sin(th * 1.3) * settle);
+  headset.position.set(0, (lerp(-.12, 0, eout(ramp(th, 0, 1.4))) + Math.sin(th * 1.7) * .025) * settle, 0);
+  strapMat.opacity = 1 - ramp(th, 3.55, 4.0); strap.visible = topStrap.visible = strapMat.opacity > 0.01;
+  lensUniforms.power.value = sm(ramp(th, 2.4, 3.5));
+  // reveal from darkness: rim lights first, then the key light; the trim powers on with a flicker
+  key.intensity = 2.0 * sm(ramp(th, .25, 1.5));
+  const on = th < .75 ? 0 : th < 1.15 ? (hash(7, Math.floor(th * 30)) > .45 ? 1 : .15) : 1;
+  glowMat.color.copy(glowBase).multiplyScalar(on);
+  emblem.material.opacity = on;
+  headset.updateMatrixWorld(true);
+  const d0 = portrait ? 5.8 : 5.4, d1 = portrait ? 5.2 : 4.7;
+  const kk = sm(ramp(th, 0, HT_TURN)), orb = lerp(.18, -.05, kk);
+  const p1 = new THREE.Vector3(Math.sin(orb) * lerp(d0, d1, kk), lerp(.55, .3, kk), Math.cos(orb) * lerp(d0, d1, kk));
+  const l1 = new THREE.Vector3(0, .02, 0);
+  if (th <= HT_TURN) { hcam.position.copy(p1); hcam.lookAt(l1); return; }
+  const k = ramp(th, HT_TURN, HT_CUT);
+  lenses[0].getWorldPosition(v);
+  const target = v.clone().add(new THREE.Vector3(0, 0, D_END));
+  hcam.position.copy(p1).lerp(target, Math.pow(k, 2.4));
+  look.copy(l1).lerp(v, eout(Math.min(1, k * 1.25)));
+  hcam.lookAt(look);
+}
+const visFrac = D_END * Math.tan(THREE.MathUtils.degToRad(hcam.fov / 2)) / LENS_R * lensUniforms.crop.value.y;
+const decay = (t, t0, rate) => t < t0 ? 0 : Math.exp(-(t - t0) * rate);
+
+// ---------- calm version: headset intro, then the first video's title card and end card ----------
+const ar = portrait ? '9x16' : '16x9';
+const cardT = $('#cardT'), cardE = $('#cardE');
+const cardReady = (f, kind) => new Promise(ok => { f.onload = () => f.contentWindow.ready.then(ok); f.src = `cardsrc/card.html?card=${kind}&ar=${ar}`; });
+const C1 = 4.6, C2 = 9.6, TOT = 15.0;
+window.frame = (t) => {
+  planetsAt(t); planetCam(t);
+  const th = t * (4.45 / C1);
+  headsetAt(th);
+  key.intensity = 2.0; glowMat.color.copy(glowBase); emblem.material.opacity = 1;
+  strapMat.opacity = 1 - sm(ramp(th, 2.95, 3.3)); strap.visible = topStrap.visible = strapMat.opacity > .01;
+  pcam.zoom = 1; pcam.updateProjectionMatrix();
+  if (t < C1 + .3) {
+    if (lensUniforms.power.value > 0) { renderer.setRenderTarget(rt); renderer.render(ps, pcam); renderer.setRenderTarget(null); }
+    renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(hs, hcam);
+  }
+  const headOut = sm(ramp(t, 3.95, C1 + .25));
+  renderer.domElement.style.opacity = 1 - headOut;
+  $('#bg').style.opacity = $('#floor').style.opacity = 1 - headOut;
+  set(hint, ramp(t, .9, 1.6) * (1 - ramp(t, 3.1, 3.6)), (1 - eout(ramp(t, .9, 1.7))) * 14 * S);
+  hint.style.letterSpacing = lerp(.6, .45, eout(ramp(t, .9, 2.4))) + 'em';
+  // title card (first video), cross-faded in through the lens glow
+  const tT = Math.max(0, t - C1);
+  cardT.contentWindow.frame(Math.min(tT, 5.6));
+  cardT.style.opacity = sm(ramp(t, 4.0, C1 + .3)) * (1 - sm(ramp(t, C2 - .35, C2 + .35)));
+  const tE = Math.max(0, t - C2);
+  cardE.contentWindow.frame(Math.min(tE, 5.3));
+  cardE.style.opacity = sm(ramp(t, C2 - .35, C2 + .35));
+  $('#black').style.opacity = 1 - ramp(t, 0, .8) + ramp(t, TOT - .6, TOT);
+};
+
+window.ready = (async () => {
+  const [clubT, ...pts] = await Promise.all([tex('club.png'), ...planetDefs.map(d => tex(`planet_${d[0]}.jpg`))]);
+  emblem.material.map = clubT; emblem.material.needsUpdate = true;
+  planetDefs.forEach(([k, r, c], i) => {
+    const s = (portrait ? .82 : 1) * r;
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(new THREE.SphereGeometry(s, 64, 48), new THREE.MeshStandardMaterial({ map: pts[i], roughness: .82, metalness: 0 }));
+    m.rotation.z = .25;
+    const a = new THREE.Mesh(new THREE.SphereGeometry(s * 1.07, 48, 32), atmoMat(c));
+    g.add(m, a); orbit.add(g); planets.push({ g, m });
+  });
+  await Promise.all([...document.images].map(i => i.decode()));
+  await document.fonts.ready;
+  await Promise.all([cardReady(cardT, 'title'), cardReady(cardE, 'end')]);
+  window.frame(0);
+  return true;
+})();
+</script>
+</body></html>
